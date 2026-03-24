@@ -1,0 +1,388 @@
+[2026-03-18 09:14:41,123] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 09:15:32,648] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 09:15:42,743] [WARNING] django.request - Not Found: /policy/check-domain-duplicate/
+[2026-03-18 09:21:54,642] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 09:23:32,381] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 09:24:01,660] [WARNING] django.request - Not Found: /policy/check-domain-duplicate/
+[2026-03-18 09:24:18,425] [WARNING] django.request - Not Found: /policy/check-domain-duplicate/
+[2026-03-18 09:28:17,996] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 09:28:32,450] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 09:29:25,583] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 09:31:47,568] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 09:31:48,281] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 09:31:50,379] [WARNING] django.request - Not Found: /policy/check-domain-duplicate/
+[2026-03-18 09:32:07,307] [WARNING] django.request - Not Found: /policy/check-domain-duplicate/
+[2026-03-18 09:32:17,382] [WARNING] django.request - Not Found: /policy/check-domain-duplicate/
+[2026-03-18 09:38:04,392] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 09:38:19,196] [WARNING] django.request - Not Found: /policy/check-target/
+[2026-03-18 09:39:20,286] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 09:39:21,031] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 09:39:22,783] [WARNING] django.request - Not Found: /policy/check-target/
+[2026-03-18 09:39:42,053] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 09:39:42,798] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 09:39:45,329] [WARNING] django.request - Not Found: /policy/check-target/
+[2026-03-18 09:39:53,592] [WARNING] django.request - Not Found: /policy/check-target/
+[2026-03-18 10:03:41,750] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:03:42,588] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:08:27,704] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:08:28,541] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:09:09,159] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:09:09,945] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:11:36,511] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:11:37,272] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:11:41,569] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:12:15,600] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:12:18,522] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:12:23,006] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:12:33,757] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:12:34,495] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:12:35,289] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:16:06,874] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:16:07,662] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:19:46,913] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:19:47,911] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:20:01,153] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:09,442] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:10,132] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:22:10,876] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:27,299] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:28,727] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:36,779] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:36,872] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:37,722] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:39,204] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:39,251] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:40,107] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:42,261] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:46,541] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:48,251] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:48,312] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:22:49,043] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:24:09,685] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:24:10,401] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:25:45,598] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:25:46,314] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:27:21,203] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:27:24,751] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:27:28,646] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:27:34,944] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:27:57,759] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:31:24,399] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:31:26,120] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:31:26,813] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:33:13,851] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:33:14,585] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:33:42,265] [WARNING] django.request - Bad Request: /policy/whitelist/
+[2026-03-18 10:41:40,249] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:41:41,063] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:41:53,651] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:41:57,860] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:43:56,084] [WARNING] django.request - Bad Request: /policy/blacklist/
+[2026-03-18 10:44:49,737] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:44:52,181] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:44:53,523] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 10:47:07,097] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 10:55:46,794] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 10:55:51,206] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:06:34,962] [INFO] django.utils.autoreload - /home/threatlens/Omni-layer-Hybrid-Analysis-django/threat_logs/views.py changed, reloading.
+[2026-03-18 11:06:35,630] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 11:06:44,566] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 11:07:38,437] [ERROR] policy.views.whitelist_views - [WHITLIST_ERROR] (1062, "Duplicate entry '' for key 'PRIMARY'")
+[2026-03-18 11:07:38,443] [WARNING] django.request - Bad Request: /policy/whitelist/
+[2026-03-18 11:07:42,102] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:07:43,907] [ERROR] policy.views.whitelist_views - [WHITLIST_ERROR] (1062, "Duplicate entry '' for key 'PRIMARY'")
+[2026-03-18 11:07:43,913] [WARNING] django.request - Bad Request: /policy/whitelist/
+[2026-03-18 11:09:19,985] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:09:20,895] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 11:13:21,234] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:13:21,892] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 11:13:31,516] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:16:04,928] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:16:06,483] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:16:30,161] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:19:33,693] [INFO] django.utils.autoreload - /home/threatlens/Omni-layer-Hybrid-Analysis-django/policy/views/whitelist_views.py changed, reloading.
+[2026-03-18 11:19:34,141] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 11:19:49,742] [INFO] django.utils.autoreload - /home/threatlens/Omni-layer-Hybrid-Analysis-django/threat_logs/views.py changed, reloading.
+[2026-03-18 11:19:50,158] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 11:20:08,590] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:20:10,141] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:20:22,404] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:34:09,659] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:34:10,955] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:34:21,191] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:34:26,123] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:37:42,911] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:38:24,104] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:38:55,420] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:40:36,010] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:41:26,975] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:41:29,323] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:41:58,106] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:42:30,635] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:43:33,847] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:43:36,337] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:43:53,989] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:18,481] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:21,325] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:30,953] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:33,916] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:36,045] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:38,222] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:42,170] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:42,229] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:43,478] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:43,530] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:44:44,957] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:45:31,716] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:45:40,349] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:45:42,544] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:49:46,373] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:49:47,994] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:49:49,334] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:49:56,862] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:50:01,897] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:51:13,015] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:51:15,735] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:51:19,267] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:51:28,020] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:51:29,883] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:51:40,760] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:51:42,962] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:51:45,833] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:52:17,334] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:52:23,368] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:52:33,231] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:52:39,049] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:58:56,948] [INFO] django.utils.autoreload - /home/threatlens/Omni-layer-Hybrid-Analysis-django/policy/views/whitelist_views.py changed, reloading.
+[2026-03-18 11:58:57,364] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 11:59:35,101] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:59:39,116] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 11:59:41,487] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 12:00:10,302] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 12:00:15,427] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 12:00:18,182] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 12:00:20,704] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 12:00:23,079] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 12:00:34,245] [WARNING] django.request - Not Found: /.well-known/appspecific/com.chrome.devtools.json
+[2026-03-18 12:04:12,409] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 14:26:19,492] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 14:26:32,653] [WARNING] django.request - Bad Request: /login/
+[2026-03-18 14:26:51,772] [ERROR] django.request - Internal Server Error: /login/
+Traceback (most recent call last):
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/mysql/base.py", line 75, in execute
+    return self.cursor.execute(query, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/cursors.py", line 179, in execute
+    res = self._query(mogrified_query)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/cursors.py", line 330, in _query
+    db.query(q)
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/connections.py", line 280, in query
+    _mysql.connection.query(self, query)
+MySQLdb.ProgrammingError: (1146, "Table 'threatlens.accounts_userprofile' doesn't exist")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/generic/base.py", line 103, in view
+    return self.dispatch(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/utils/decorators.py", line 46, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/decorators/debug.py", line 92, in sensitive_post_parameters_wrapper
+    return view(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/utils/decorators.py", line 46, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/utils/decorators.py", line 133, in _wrapped_view
+    response = view_func(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/utils/decorators.py", line 46, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/decorators/cache.py", line 62, in _wrapped_view_func
+    response = view_func(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/contrib/auth/views.py", line 90, in dispatch
+    return super().dispatch(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/generic/base.py", line 142, in dispatch
+    return handler(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/generic/edit.py", line 153, in post
+    return self.form_valid(form)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/accounts/views.py", line 23, in form_valid
+    profile, created = UserProfile.objects.get_or_create(user=user)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/manager.py", line 85, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 928, in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 646, in get
+    num = len(clone)
+          ^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 376, in __len__
+    self._fetch_all()
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 1866, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 87, in __iter__
+    results = compiler.execute_sql(
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/sql/compiler.py", line 1395, in execute_sql
+    cursor.execute(sql, params)
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 103, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/mysql/base.py", line 75, in execute
+    return self.cursor.execute(query, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/cursors.py", line 179, in execute
+    res = self._query(mogrified_query)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/cursors.py", line 330, in _query
+    db.query(q)
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/connections.py", line 280, in query
+    _mysql.connection.query(self, query)
+django.db.utils.ProgrammingError: (1146, "Table 'threatlens.accounts_userprofile' doesn't exist")
+[2026-03-18 14:26:53,341] [ERROR] django.request - Internal Server Error: /login/
+Traceback (most recent call last):
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/mysql/base.py", line 75, in execute
+    return self.cursor.execute(query, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/cursors.py", line 179, in execute
+    res = self._query(mogrified_query)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/cursors.py", line 330, in _query
+    db.query(q)
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/connections.py", line 280, in query
+    _mysql.connection.query(self, query)
+MySQLdb.ProgrammingError: (1146, "Table 'threatlens.accounts_userprofile' doesn't exist")
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/core/handlers/exception.py", line 55, in inner
+    response = get_response(request)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/core/handlers/base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/generic/base.py", line 103, in view
+    return self.dispatch(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/utils/decorators.py", line 46, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/decorators/debug.py", line 92, in sensitive_post_parameters_wrapper
+    return view(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/utils/decorators.py", line 46, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/utils/decorators.py", line 133, in _wrapped_view
+    response = view_func(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/utils/decorators.py", line 46, in _wrapper
+    return bound_method(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/decorators/cache.py", line 62, in _wrapped_view_func
+    response = view_func(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/contrib/auth/views.py", line 90, in dispatch
+    return super().dispatch(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/generic/base.py", line 142, in dispatch
+    return handler(request, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/views/generic/edit.py", line 153, in post
+    return self.form_valid(form)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/accounts/views.py", line 23, in form_valid
+    profile, created = UserProfile.objects.get_or_create(user=user)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/manager.py", line 85, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 928, in get_or_create
+    return self.get(**kwargs), False
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 646, in get
+    num = len(clone)
+          ^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 376, in __len__
+    self._fetch_all()
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 1866, in _fetch_all
+    self._result_cache = list(self._iterable_class(self))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/query.py", line 87, in __iter__
+    results = compiler.execute_sql(
+              ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/models/sql/compiler.py", line 1395, in execute_sql
+    cursor.execute(sql, params)
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 103, in execute
+    return super().execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 67, in execute
+    return self._execute_with_wrappers(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 80, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 84, in _execute
+    with self.db.wrap_database_errors:
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/utils.py", line 89, in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/django/db/backends/mysql/base.py", line 75, in execute
+    return self.cursor.execute(query, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/cursors.py", line 179, in execute
+    res = self._query(mogrified_query)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/cursors.py", line 330, in _query
+    db.query(q)
+  File "/home/threatlens/Omni-layer-Hybrid-Analysis-django/.venv/lib64/python3.11/site-packages/MySQLdb/connections.py", line 280, in query
+    _mysql.connection.query(self, query)
+django.db.utils.ProgrammingError: (1146, "Table 'threatlens.accounts_userprofile' doesn't exist")
+[2026-03-18 14:27:00,991] [WARNING] django.request - Bad Request: /login/
+[2026-03-18 14:28:34,980] [INFO] django.utils.autoreload - /home/threatlens/Omni-layer-Hybrid-Analysis-django/config/settings.py changed, reloading.
+[2026-03-18 14:28:35,422] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 14:42:22,950] [INFO] django.utils.autoreload - /home/threatlens/Omni-layer-Hybrid-Analysis-django/policy/views/utils.py changed, reloading.
+[2026-03-18 14:42:23,991] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 14:47:41,307] [WARNING] django.request - Not Found: /favicon.ico
+[2026-03-18 15:35:36,574] [INFO] django.utils.autoreload - Watching for file changes with StatReloader
+[2026-03-18 15:42:42,084] [INFO] django.utils.autoreload - /home/threatlens/Omni-layer-Hybrid-Analysis-django/threat_logs/views.py changed, reloading.
+[2026-03-18 15:42:42,522] [INFO] django.utils.autoreload - Watching for file changes with StatReloader

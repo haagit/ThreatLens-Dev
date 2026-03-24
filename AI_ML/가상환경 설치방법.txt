@@ -1,0 +1,22 @@
+1. 가상 환경을 먼저 생성 후
+python -m venv .venv
+
+2. 가상 환경 활성화 시키고
+.\.venv\Scripts\activate
+
+3. 가상 환경에 필요한 모듈을 한번에 설치
+pip install -r requirements.txt
+
+
+requirements.txt 생성법
+
+1. 가상 환경 활성화 시키고
+.\.venv\Scripts\activate
+
+2. 명령어 실행하면 최상위 폴더에 생성됨
+pip freeze > requirements.txt
+
+※ 제가 설정한 파일명도 requirements.txt 이므로 본인의 가상 환경을 따로 뽑고 싶으면
+이름 변경해서 생성해주세요.
+
+

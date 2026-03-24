@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_tags %}
+
+{% block content %}
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                <h2 class="page-title">탐지 로그 모니터링</h2>
+                <div class="text-muted mt-1">실시간 네트워크 패킷 탐지 및 AI 분석 결과를 모니터링합니다.</div>
+            </div>
+            
+            <div class="col-auto ms-auto d-print-none">
+                <div class="btn-list">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="ti ti-file-export me-2"></i>내보내기
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <button class="dropdown-item" type="button" onclick="exportData(LOG_EXPORT_URL,'csv')">
+                                <i class="ti ti-file-spreadsheet me-2 text-success"></i>CSV 파일 (.csv)
+                            </button>
+                            <button class="dropdown-item" type="button" onclick="exportData(LOG_EXPORT_URL,'txt')">
+                                <i class="ti ti-file-text me-2 text-primary"></i>텍스트 파일 (.txt)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl mt-3">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                <div class="d-flex">
+                    <div><i class="ti ti-{% if 'error' in message.tags %}alert-circle{% else %}check{% endif %} me-2"></i></div>
+                    <div>{{ message.message }}</div>
+                </div>
+                <a class="btn-close" data-bs-dismiss="alert"></a>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        
+        <div class="card mb-3">
+            <form id="searchForm" method="GET" action="{% url 'threat_logs:log_list' %}">
+                <div class="card-body mx-auto" style="max-width: 1500px; width: 100%;"> 
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">출발지 / 목적지 IP</label>
+                            <div class="row g-2">
+                                <div class="col">
+                                    <input type="text" name="src_ip" class="form-control form-control-sm" placeholder="Source IP" value="{{ params.src_ip }}">
+                                </div>
+                                <div class="col">
+                                    <input type="text" name="dst_ip" class="form-control form-control-sm" placeholder="Dest IP" value="{{ params.dst_ip }}">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">탐지 유형</label>
+                            <select name="matched_type" class="form-select form-select-sm">
+                                <option value="all">전체 유형</option>
+                                {% for val, name in MATCHED_TYPE_MAP.items %}
+                                    <option value="{{ val }}" {% if params.matched_type == val|stringformat:"i" %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">조치 결과</label>
+                            <select name="action_taken" class="form-select form-select-sm">
+                                <option value="all">전체 결과</option>
+                                {% for val, name in ACTION_MAP.items %}
+                                    <option value="{{ val }}" {% if params.action_taken == val|stringformat:"i" %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">도메인 / URL 검색</label>
+                            <input type="text" name="domain" class="form-control form-control-sm" placeholder="도메인 또는 URL 키워드" value="{{ params.domain }}">
+                        </div>
+                    </div>
+
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">AI 위험도 점수 범위</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="number" step="0.1" name="min_ai_score" class="form-control form-control-sm text-center" 
+                                        placeholder="Min" value="{{ params.min_ai_score }}" style="flex: 1;">
+                                <span >~</span>
+                                <input type="number" step="0.1" name="max_ai_score" class="form-control form-control-sm text-center" 
+                                        placeholder="Max" value="{{ params.max_ai_score }}" style="flex: 1;">
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">탐지 시간 범위</label>
+                            <div class="input-icon">
+                                <span class="input-icon-addon"><i class="ti ti-calendar"></i></span>
+                                <input type="text" name="date_range" id="datepicker-range" class="form-control form-control-sm" placeholder="기간 선택" value="{{ params.date_range }}" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">목적지 포트</label>
+                            <input type="text" name="dst_port" list="port-options" class="form-control form-control-sm" 
+                                placeholder="Port 입력 또는 선택" value="{{ params.dst_port }}">
+                            <datalist id="port-options">
+                                <option value="80">80 (HTTP)</option>
+                                <option value="443">443 (HTTPS)</option>
+                                <option value="22">22 (SSH)</option>
+                                <option value="21">21 (FTP)</option>
+                                <option value="3306">3306 (MariaDB/MySQL)</option>
+                                <option value="8080">8080 (Alternative HTTP)</option>
+                            </datalist>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">정책 ID 검색</label>
+                            <input type="text" name="policy_id" class="form-control form-control-sm" 
+                                placeholder="ID 입력 (미매칭은 'unmatched')" 
+                                value="{{ params.policy_id|default:'' }}"
+                                list="policy-id-options"> 
+                                                     
+                            <datalist id="policy-id-options">
+                                <option value="all">전체 보기</option>
+                                <option value="unmatched">⚠️ 정책 미매칭 (AI 탐지만 발생)</option>
+                            </datalist>
+                            
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-end mt-3">
+                            <div></div>
+                            <div class="btn-list flex-nowrap">
+                                <a href="{% url 'threat_logs:log_list' %}" class="btn btn-link link-secondary">
+                                    <i class="ti ti-refresh me-1"></i>필터 초기화
+                                </a>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="ti ti-search me-1"></i>검색하기
+                                </button>
+                            </div> 
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+<div id="log-table-container">
+    {% include "threat_logs/_log_table.html" %}
+</div>
+{% include "threat_logs/_log_modal.html" %}
+
+{% include 'policy/modals/modal_add_whitelist.html' with modal_id='modal-add-white' form_id='add-form-white' %}
+{% include 'policy/modals/modal_add_blacklist.html' with modal_id='modal-add-black' form_id='add-form-black' %}
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/policy/blacklist.js' %}"></script>
+    <script src="{% static 'js/policy/whitelist.js' %}"></script>
+    <script>
+        // 만약 JS 파일로 옮기기 애매한 장고 템플릿 변수가 있다면 여기서 먼저 정의
+        // 1. export URL
+        // JS 파일에서 사용할 URL을 글로벌 변수로 할당
+        const LOG_EXPORT_URL = "{% url 'threat_logs:export_logs' %}";
+        
+        
+        // 2. detail URL 상세 조회를 위한 베이스 URL (마지막에 / 꼭 확인)
+        // const LOG_DETAIL_BASE_URL = "/threat_logs/detail/";
+        
+        // '0'은 나중에 JS에서 실제 log_id로 갈아끼우기 위한 임시 값(Placeholder)
+        const LOG_DETAIL_BASE_URL_TEMPLATE = "{% url 'threat_logs:get_log_detail' 0 %}";
+
+        console.log("로그 모니터링 페이지 변수 설정 완료");
+    </script>
+    <script src="{% static 'js/threat_logs/log_monitor.js' %}"></script>
+{% endblock %}

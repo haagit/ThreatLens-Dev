@@ -1,0 +1,548 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_tags %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/litepicker/dist/css/litepicker.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+{% block content %}
+<style>
+    /* 1. 브라우저 기본 데이트피커 아이콘 강제 숨김 */
+    #add-expired-at::-webkit-calendar-picker-indicator,
+    #add-expired-at::-webkit-inner-spin-button {
+        display: none !important;
+        -webkit-appearance: none;
+    }
+
+    /* 2. 클릭 시 테두리 강조 (Tabler 스타일 유지) */
+    #add-expired-at:focus {
+        border-color: #0054a6; /* azure 색상 */
+        box-shadow: 0 0 0 0.25rem rgba(0, 84, 166, .25);
+    }
+
+    /* 3. Litepicker가 모달(Modal) 위에서 정상적으로 보이게 설정 */
+    .litepicker {
+        z-index: 2000 !important;
+        font-family: inherit;
+    }
+
+</style>
+
+
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                <h2 class="page-title">블랙리스트 정책 관리</h2>
+            </div>
+            
+            <div class="col-auto ms-auto d-print-none">
+                <div class="btn-list">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="ti ti-file-export me-2"></i>내보내기
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <button class="dropdown-item" type="button" onclick="exportData('{% url 'policy:blacklist_export' %}', 'csv')">
+                                <i class="ti ti-file-spreadsheet me-2 text-success"></i>CSV 파일 (.csv)
+                            </button>
+                            <button class="dropdown-item" type="button" onclick="exportData('{% url 'policy:blacklist_export' %}', 'txt')">
+                                <i class="ti ti-file-text me-2 text-primary"></i>텍스트 파일 (.txt)
+                            </button>
+                        </div>
+                    </div>
+                    <a href="#" class="btn btn-danger d-none d-sm-inline-block" data-bs-toggle="modal" data-bs-target="#modal-add-blacklist">
+                        <i class="ti ti-plus me-2"></i>차단 정책 추가
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl mt-3">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                <div class="d-flex">
+                    <div><i class="ti ti-{% if 'error' in message.tags %}alert-circle{% else %}check{% endif %} me-2"></i></div>
+                    <div>{{ message.message }}</div>
+                </div>
+                <a class="btn-close" data-bs-dismiss="alert"></a>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card mb-3">
+            <form action="" method="get">
+                <div class="card-body mx-auto" style="max-width: 1500px; width: 100%;"">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">정책 ID</label>
+                            <input type="text" name="policy_id" class="form-control form-control-sm" placeholder="ID 입력" value="{{ search_policy_id }}">
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">정책 상태</label>
+                            <select name="is_apply" class="form-select form-select-sm">
+                                <option value="">전체</option>
+                                <option value="1" {% if request.GET.is_apply == '1' %}selected{% endif %}>적용중</option>
+                                <option value="0" {% if request.GET.is_apply == '0' %}selected{% endif %}>미적용</option>
+                                <option value="-1" {% if request.GET.is_apply == '-1' %}selected{% endif %}>삭제됨</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">등록자(계정)</label>
+                            <select name="creator" class="form-select form-select-sm">
+                                <option value="all" {% if search_creator == 'all' %}selected{% endif %}>전체</option>
+                                {% for username in all_users %}
+                                    <option value="{{ username }}" {% if search_creator == username %}selected{% endif %}>
+                                        {{ username }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">정책명</label>
+                            <input type="text" name="policy_name" class="form-control form-control-sm" placeholder="정책 명칭 검색" value="{{ search_policy_name }}">
+                        </div>
+                    </div>
+                                                    
+
+                    <div class="row g-3 mb-3 align-items-end">
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">카테고리</label>
+                            <select name="category" class="form-select form-select-sm">
+                                <option value="">카테고리(전체)</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat }}" {% if search_category == cat %}selected{% endif %}>{{ cat }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">적용 시간대(Time Zone)</label>
+                            <select name="time_zone" class="form-select form-select-sm">
+                                <option value="">24시간 상시</option>
+                                {% for tz in time_zones %}
+                                <option value="{{ tz.time_zone_id }}" 
+                                        {% if search_time_zone == tz.time_zone_id %}selected{% endif %}>
+                                    {{ tz.time_zone_name }} (UTC{% if tz.utc >= 0 %}+{% endif %}{{ tz.utc }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">도메인/패턴</label>
+                             <input type="text" name="domain_pattern" class="form-control form-control-sm" 
+                                    placeholder="도메인 또는 정규표현식 검색" value="{{ search_domain_pattern }}">
+                        </div> 
+                                                          
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">등록일</label>
+                            <div class="input-icon">
+                                <span class="input-icon-addon"><i class="ti ti-calendar"></i></span>
+                                <input class="form-control form-control-sm" placeholder="기간 선택" id="datepicker-range" name="date_range" value="{{ search_date_range }}" readonly>
+                            </div>
+                        </div>
+                    </div>
+                            
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="is_temporary" value="1" 
+                                id="isTemporaryCheck" onchange="this.form.submit()"
+                                {% if search_is_temporary == '1'%}checked{% endif %}>
+                                
+                            <label class="form-check-label small fw-bold" for="isTemporaryCheck">임시 정책</label>
+                        </div>
+                        
+                        <div id="expiryDateContainer" style="display: {% if search_is_temporary == '1' %}block{% else %}none{% endif %}; min-width: 250px;">
+                            <div class="input-icon">
+                                <span class="input-icon-addon"><i class="ti ti-calendar"></i></span>
+                                <input type="text" class="form-control form-control-sm border-azure" 
+                                    name="expire_range" id="expiry-datepicker" 
+                                    placeholder="만료일 선택" value="{{ search_expire_range }}" readonly>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="created_source" value="2" id="isAiSourceCheck" 
+                            onchange="this.form.submit()"
+                            {% if search_created_source == '2' %}checked{% endif %}>
+                            <label class="form-check-label small fw-bold" for="isAiSourceCheck">🤖 AI 탐지 정책만</label>
+                        </div>                       
+                    
+                        <div class="ms-auto d-flex align-items-center">
+                            <div class="btn-list">
+                                <button type="button" class="btn btn-link link-secondary" onclick="location.href='?'">
+                                    <i class="ti ti-refresh me-1"></i> 필터 초기화
+                                </button>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="ti ti-search me-1"></i> <strong>검색하기</strong>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                       
+                </div>
+            </form>
+        </div>
+        
+
+        <div class="card">
+            <div class="card-header justify-content-between">
+                <h3 class="card-title">정책 목록<span class="badge badge-outline text-muted ms-2 fw-normal" 
+                    style="font-size: 0.7rem;">Total: {{ page_obj.paginator.count }}</span></h3>
+                <button class="btn btn-outline-danger btn-sm" onclick="confirmDelete()">
+                    <i class="ti ti-trash me-2"></i>선택 삭제
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable table-hover">
+                    <thead>
+                        <tr>
+                            <th class="w-1"><input class="form-check-input m-0" type="checkbox" id="check-all"></th>
+                            <th>정책 정보 (ID/정책명)</th>
+                            <th>차단 대상 (Domain)</th>
+                            <th>패턴 (Regex)</th>
+                            <th>허용 시간 (타임존)</th>
+                            <th>카테고리/위험 등급</th>
+                            <th>적용여부</th>
+                            {% if search_is_temporary == '1' %}
+                            <th class="text-azure">만료 예정일</th> 
+                            {% endif %}
+                            <th>최초 등록 정보</th>
+                            <th>등록 출처</th>
+                            <th>수정 정보</th>
+                            <th>비고</th>
+                            <th class="w-1"></th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody>
+                        {% for policy in page_obj %}
+                        <tr style="cursor: pointer;" onclick="handleRowClick(event, this)"
+                            data-policy-id="{{ policy.policy_id }}"
+                            data-policy-name="{{ policy.policy_name }}"
+                            data-domain="{{ policy.domain|default:'' }}"
+                            data-regex="{{ policy.regex_pattern|default:'' }}"
+                            data-category="{{ policy.category }}"
+                            data-danger-level="{{ policy.danger_level }}"
+                            data-is-apply="{{ policy.is_apply }}"
+                            data-is-temporary="{{ policy.is_temporary }}"
+                            data-expired-at="{{ policy.expired_at|date:'Y-m-d H:i' }}"
+                            data-time-zone="{{ policy.time_zone.time_zone_id|default:'' }}"
+                            data-description="{{ policy.description|default:'' }}"
+                            data-created-source="{{ policy.created_source }}">
+
+                            <td class="row-check-cell" value="{{ policy.policy_id }}" onclick="event.stopPropagation();">
+                                <input class="form-check-input m-0 align-middle row-check" type="checkbox" 
+                                    value="{{ policy.policy_id }}">
+                            </td>
+
+                            <td>
+                                <div class="text-muted small">{{ policy.policy_id }}</div>
+                                <div class="text-dark">{{ policy.policy_name }}</div>
+                            </td>
+
+                            <td>
+                                {% if policy.domain %}
+                                    <div class="text-danger" 
+                                        style= "font-size: 1.05rem; letter-spacing: 0.5px; border-width: 1.5px;">
+                                        {{ policy.domain }}</div>
+                                {% else %}
+                                    <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if policy.regex_pattern %}
+                                    <div class="text-purple fw-bold"
+                                        style="font-size: 1.05rem; font-family: 'JetBrains Mono', 'Courier New', monospace;">
+                                        {{ policy.regex_pattern }}</div>
+                                {% else %}
+                                    <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if policy.time_zone %}
+                                    <span class="text-reset">{{ policy.time_zone.time_zone_name }}</span>
+                                    <div class="small text-muted">({{ policy.time_zone.start_time|time:"H:i" }} ~ {{ policy.time_zone.end_time|time:"H:i" }})</div>
+                                {% else %}
+                                    <span class="badge bg-dark-lt">24시간 상시</span>
+                                {% endif %}
+                            </td>
+                            
+
+                            <td class="text-center">
+                                <div class="mb-1">
+                                    <span class="badge badge-outline text-muted fw-normal" style="font-size: 0.7rem;">
+                                        {{ policy.category }}
+                                    </span>
+                                </div>
+                                
+                                <div>
+                                    {% if policy.danger_level >= 2 %}
+                                        <span class="badge bg-red-lt w-100 py-1">차단 (Lv.{{ policy.danger_level }})</span>
+                                    {% else %}
+                                        <span class="badge bg-orange-lt w-100 py-1">경고 (Lv.{{ policy.danger_level }})</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td data-is-apply="{{ policy.is_apply }}">
+                                {% if policy.is_apply == STATUS.ACTIVE %}
+                                    <span class="badge bg-success me-1"></span>
+                                {% elif policy.is_apply == STATUS.INACTIVE %}
+                                    <span class="badge bg-secondary me-1"></span>
+                                {% else %}
+                                    <span class="badge bg-danger me-1"></span>
+                                {% endif %}
+                                {{ policy.get_is_apply_display }}
+                            </td>
+
+                            {% if search_is_temporary == '1' %}
+                            <td class="text-azure fw-bold">
+                                {% if policy.is_temporary == 1 %}
+                                    {{ policy.expired_at|date:"Y-m-d H:i"|default:"-" }}
+                                {% else %}
+                                    <span class="text-muted small fw-normal">영구 정책</span>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+
+                            <td>
+                                <div class="small fw-bold">{{ policy.creator.username }}</div>
+                                <div class="text-muted small">{{ policy.created_at|date:"Y-m-d H:i" }}</div>
+                            </td>
+
+                            <td>
+                                {% if policy.created_source == 2 %}
+                                    <span class="text-purple">🤖 AI 탐지</span>
+                                {% else %}
+                                    <span class="text-blue"><strong>{{ policy.creator.username }}</strong></span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if policy.updator %}
+                                    <div class="small fw-bold text-azure">{{ policy.updator.username }}</div>
+                                    <div class="text-muted small">{{ policy.updated_at|date:"Y-m-d H:i" }}</div>
+                                {% else %}
+                                    <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ policy.description|truncatechars:20|default:"" }}
+                            </td>
+
+                            <td>
+                                {% if policy.is_apply == STATUS.DELETED %}
+                                    <button class="btn btn-sm btn-outline-success" onclick="event.stopPropagation(); restorePolicy('{{ policy.policy_id }}')">복구</button>
+                                {% else %}
+                                    <button class="btn btn-sm btn-outline-primary edit-btn" 
+                                    data-bs-toggle="modal" data-bs-target="#modal-edit" 
+                                    onclick="event.stopPropagation();">수정</button>
+                                {% endif %}
+                            </td>                            
+
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="{% if search_is_temporary == '1' %}13{% else %}12{% endif %}" class="text-center py-4">
+                                <div class="text-muted">현재 검색 조건에 일치하는 정책이 없습니다.</div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% include "pagination.html" %}
+        </div>
+    </div>
+</div>
+<!-- 추가 모달 창 url -->
+{% include 'policy/modals/modal_add_blacklist.html' %}
+<!-- 수정 모달 창 -->
+<div class="modal modal-blur fade" id="modal-edit" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form id="edit-policy-form" method="post" action="{% url 'policy:blacklist' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action_mode" value="edit">
+
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">블랙 리스트 정책 수정</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label d-flex justify-content-between align-items-center">
+                                <span>정책ID</span>
+                                <a id="edit-modal-log-link" href="{% url 'threat_logs:log_index' %}" class="text-info d-flex align-items-center ms-2" 
+                                    style="text-decoration: none; font-size: 0.9rem;" target="_self" title="이 정책의 로그 보기">
+                                    <i class="ti ti-external-link me-1"></i>관련 로그 확인
+                                </a>
+                            </label>
+                            <input type="text" class="form-control bg-light" id="edit-policy-id" name="policy_id" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">최종 수정자</label>
+                            <input type="text" class="form-control bg-light" value="{{ request.user.username }}" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">정책명</label>
+                            <input type="text" class="form-control" id="edit-policy-name" name="policy_name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">차단 도메인</label>
+                            <input type="text" class="form-control" id="edit-domain" name="domain" 
+                                   oninput="checkTargetDuplication(this, document.getElementById('edit-domain-feedback'), document.getElementById('edit-policy-id').value)">
+                            <div id="edit-domain-feedback"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">정규식 패턴 (필요시)</label>
+                            <input type="text" class="form-control" id="edit-regex-pattern" 
+                                    name="regex_pattern" placeholder="ex) ^admin.*">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">카테고리</label>
+                            <select name="category" class="form-select" id="edit-category">
+                                <option value="Malware">악성코드</option>
+                                <option value="Phishing">피싱</option>
+                                <option value="Spam">스팸</option>
+                                <option value="기타" selected>기타</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">위험 등급</label>
+                            <select class="form-select" name="danger_level" id="edit-danger-level">
+                                <option value="1">경고 (Warning)</option>
+                                <option value="2">차단 (Block)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">적용 시간대(Time Zone)</label>
+                            <select name="time_zone" class="form-select">
+                                <option value="">24시간 상시</option>
+                                {% for tz in time_zones %}
+                                <option value="{{ tz.time_zone_id }}" 
+                                        {% if search_time_zone == tz.time_zone_id %}selected{% endif %}>
+                                    {{ tz.time_zone_name }} (UTC{% if tz.utc >= 0 %}+{% endif %}{{ tz.utc }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+             
+                        <div class="col-md-6">
+                                <label class="form-label mb-0">차단 유형</label>
+                                <div class="form-selectgroup">
+                                    <label class="form-selectgroup-item">
+                                        <input type="radio" name="is_temporary" value="0" class="form-selectgroup-input" 
+                                            {% if policy.is_temporary == 0 %}checked{% endif %} onchange="toggleEditExpireDate(this)">
+                                        <span class="form-selectgroup-label">영구 차단</span>
+                                    </label>
+                                    <label class="form-selectgroup-item">
+                                        <input type="radio" name="is_temporary" value="1" class="form-selectgroup-input" 
+                                            {% if policy.is_temporary == 1 %}checked{% endif %} onchange="toggleEditExpireDate(this)">
+                                        <span class="form-selectgroup-label">임시 차단</span>
+                                    </label>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label  mb-0">등록 출처</label>
+                            <div class="d-flex align-items-center" style="height: 38px;">
+                                
+                                <label class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="edit-ai-source-switch" 
+                                        {% if policy.created_source == 2 %}checked{% endif %}
+                                        onchange="handleSourceChange(this, 'edit')">
+                                    <input type="hidden" name="created_source" id="edit-created-source" 
+                                            value="{{ policy.created_source|default:1 }}">
+                                </label>                                
+                                    
+                                <span id="edit-source-label" class="fw-bold {% if policy.created_source == 2 %}text-purple{% else %}text-muted{% endif %} small ms-2">
+                                    {% if policy.created_source == 2 %}🤖 AI 탐지 정책{% else %}👤 관리자 등록{% endif %}
+                                </span>
+                                    
+                            </div>                                    
+                        </div>
+
+
+                        <div class="col-md-12 mt-2" id="edit-expire-date-area" style="display: none;">
+                            <div class="card card-sm bg-azure-lt border-0">
+                                <div class="card-body">
+                                    <label class="form-label text-azure fw-bold">만료 일시 (Expired At)</label>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <div class="input-icon">
+                                                <span class="input-icon-addon">
+                                                    <i class="ti ti-calendar-event"></i>
+                                                </span>
+                                                <input type="text" 
+                                                    class="form-control border-azure" id="edit-expired-at-display" 
+                                                    placeholder="만료 날짜 및 시간 선택" readonly autocomplete="off">
+                                                <input type="hidden" name="expired_at" id="edit-final-expired-at">
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <select class="form-select border-azure" id="edit-expired-hour"></select>
+                                        </div>
+                                        <div class="col-3">
+                                            <select class="form-select border-azure" id="edit-expired-minute"></select>
+                                        </div>
+                                    </div>                               
+                                    
+                                    <small class="text-muted mt-1 d-block">설정된 시간이 지나면 차단 정책이 자동으로 해제됩니다.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">상세 메모</label>
+                            <textarea class="form-control" rows="3" id="edit-memo" name="description"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">적용 여부</label>
+                            <select name="is_apply" id="edit-is-apply" class="form-select">
+                                <option value="{{ STATUS.ACTIVE }}" selected>즉시 활성화</option>
+                                <option value="{{ STATUS.INACTIVE }}">비활성(대기)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">수정 일시</label>
+                            <input type="text" class="form-control bg-light" id="edit-reg-date" readonly>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-primary ms-auto" onclick="validateAndSaveBlacklist('edit',this)">수정 사항 저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/litepicker/dist/litepicker.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/litepicker/dist/plugins/mobilefriendly.js"></script>
+<script src="{% static 'js/policy/blacklist.js' %}"></script>
+{% endblock %}

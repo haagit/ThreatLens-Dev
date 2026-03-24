@@ -1,0 +1,151 @@
+<div class="modal modal-blur fade" id="modal-add-blacklist" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form id="add-blacklist-form" method="post" action="{% url 'policy:blacklist' %}">
+                {% csrf_token %}
+                <input type="hidden" name="linked_old_policy_id" id="add-linked-old-policy-id" value="">
+                <input type="hidden" name="log_id" id="add-log-id"> 
+                <input type="hidden" name="matched_type" id="add-matched-type">
+                <input type="hidden" name="ai_score" id="add-ai-score">
+                <div class="modal-header">
+                    <h5 class="modal-title">새 블랙리스트 정책 등록</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">정책ID</label>
+                            <input type="text" class="form-control bg-light" value="시스템 자동 생성 예정" readonly
+                                   style="color: #666; font-style: italic;" data-bs-toggle="tooltip" title="저장 시 'b_0000000001' 형식으로 번호가 부여됩니다."> 
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">등록자</label>
+                            <input type="text" class="form-control bg-light" value="{{ request.user.username }}" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">정책명</label>
+                            <input type="text" class="form-control" name="policy_name" id="add-blacklist-policy-name" placeholder="정책 명칭 입력">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">차단 도메인</label>
+                            <input type="text" class="form-control" name="domain" id="add-blacklist-domain" placeholder="중복 체크 대상">
+                            <div id="add-domain-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">정규식 패턴 (필요시)</label>
+                            <input type="text" class="form-control" name="regex_pattern" id="add-regex-pattern" placeholder="ex) ^admin.*">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">카테고리</label>
+                            <select name="category" class="form-select" id="add-category">
+                                <option value="Malware">악성코드</option>
+                                <option value="Phishing">피싱</option>
+                                <option value="Spam">스팸</option>
+                                <option value="기타" selected>기타</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">위험 등급</label>
+                            <select class="form-select" name="danger_level" id="add-danger-level">
+                                <option value="1" selected>경고 (Warning)</option>
+                                <option value="2">차단 (Block)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">적용 시간대(Time Zone)</label>
+                            <select name="time_zone" class="form-select">
+                                <option value="">24시간 상시</option>
+                                {% for tz in time_zones %}
+                                    <option value="{{ tz.time_zone_id }}">
+                                        {{ tz.time_zone_name }} ({{ tz.start_time|time:"H:i" }} ~ {{ tz.end_time|time:"H:i" }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+            
+                        <div class="col-md-6">
+                            <label class="form-label">차단 유형</label>
+                            <div class="d-flex align-items-center" style="height: 38px;"> 
+                                <div class="form-selectgroup">
+                                    <label class="form-selectgroup-item">
+                                        <input type="radio" name="is_temporary" value="0" class="form-selectgroup-input" 
+                                                checked onchange="toggleExpireDate(this)">
+                                        <span class="form-selectgroup-label">영구 차단</span>
+                                    </label>
+                                    <label class="form-selectgroup-item">
+                                        <input type="radio" name="is_temporary" value="1" class="form-selectgroup-input" 
+                                                onchange="toggleExpireDate(this)">
+                                        <span class="form-selectgroup-label">임시 차단</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">등록 출처</label>
+                            <div class="d-flex align-items-center" style="height: 38px;">
+                                
+                                <label class="form-check form-switch mb-0">
+                                    <input class="form-check-input" type="checkbox" id="ai-source-switch" onchange="handleSourceChange(this)">
+                                    <input type="hidden" name="created_source" id="add-created-source" value="1">
+                                </label>
+                                <span id="source-label" class="fw-bold text-muted small me-2">👤 관리자 등록</span>                                   
+                            </div>                                    
+                        </div>     
+
+                        <div class="col-md-12 mt-2" id="expire-date-area" style="display: none;">
+                            <div class="card card-sm bg-azure-lt border-0">
+                                <div class="card-body">
+                                    <label class="form-label text-azure fw-bold">만료 일시 (Expired At)</label>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <div class="input-icon">
+                                                <span class="input-icon-addon">
+                                                    <i class="ti ti-calendar-event"></i>
+                                                </span>
+                                                <input type="text" 
+                                                    class="form-control border-azure" id="add-expired-at" 
+                                                    placeholder="만료 날짜 및 시간 선택" readonly autocomplete="off">
+                                                <input type="hidden" name="expired_at" id="final-expired-at">
+                                            </div>
+                                        </div>
+                                        <div class="col-3">
+                                            <select class="form-select border-azure" id="expired-hour"></select>
+                                        </div>
+                                        <div class="col-3">
+                                            <select class="form-select border-azure" id="expired-minute"></select>
+                                        </div>
+                                    </div>                               
+                                    
+                                    <small class="text-muted mt-1 d-block">설정된 시간이 지나면 차단 정책이 자동으로 해제됩니다.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">상세 설명(메모)</label>
+                            <textarea class="form-control" rows="3" name="description" id="add-memo"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">적용 여부</label>
+                            <select name="is_apply" id="add-is-apply" class="form-select">
+                                <option value="{{ STATUS.ACTIVE }}" selected>즉시 활성화</option>
+                                <option value="{{ STATUS.INACTIVE }}">비활성(대기)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">등록 일시</label>
+                            <input type="text" class="form-control bg-light" id="add-reg-date-black" name="reg_date" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-danger ms-auto" onclick="validateAndSaveBlacklist('add',this)">정책 추가 확인</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

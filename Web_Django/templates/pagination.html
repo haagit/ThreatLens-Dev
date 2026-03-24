@@ -1,0 +1,65 @@
+{% load custom_tags %}
+
+<!-- 페이지네이션 앱의 html에서 include해서 쓰는 방법 -->
+<!--{# {% include "pagination.html" %} #}-->
+<style>
+    /* Tabler 테마의 Active 상태 디자인 */
+    .pagination .page-item.active .page-link {
+        /* Tabler의 Azure 테마색상 반영 */
+        background-color: rgba(32, 107, 196, 0.1); /* 매우 연한 파란색 배경 */
+        border-color: #206bc4;                     /* Tabler 시그니처 블루 테두리 */
+        color: #206bc4;                            /* 글자색도 테두리와 맞춤 */
+        font-weight: 600;
+        z-index: 3;
+    }
+
+    /* 일반 상태의 숫자 박스 디자인 (Tabler 스타일) */
+    .pagination .page-link {
+        color: #626976;           /* 기본 회색조 텍스트 */
+        border: 1px solid #e6e7e9; /* 연한 테두리 */
+        background-color: #fff;
+        padding: 0.4rem 0.6rem;
+        min-width: 34px;
+        text-align: center;
+        transition: all 0.2s ease;
+    }
+
+    /* 호버(마우스 올렸을 때) 효과 */
+    .pagination .page-link:hover {
+        background-color: #f8fafc;
+        color: #206bc4;
+        border-color: #d1d5db;
+    }
+
+</style>
+
+<div class="card-footer d-flex align-items-center">
+    <p class="m-0 text-secondary"> Showing <span>{{ page_obj.start_index }}</span> to <span>{{ page_obj.end_index }}</span> of <span>{{ page_obj.paginator.count }}</span> entries
+    </p>
+    <ul class="pagination m-0 mx-auto">
+        
+        <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+            <a class="page-link" href="{% if page_obj.has_previous %}?{% query_transform request page=page_obj.previous_page_number %}{% else %}#{% endif %}">
+                <i class="ti ti-chevron-left" style="font-size: 0.8rem;"></i>
+            </a>
+        </li>
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% query_transform request page=num %}">{{ num }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{% if page_obj.has_next %}?{% query_transform request page=page_obj.next_page_number %}{% else %}#{% endif %}">
+                <i class="ti ti-chevron-right" style="font-size: 0.8rem;"></i>
+            </a>
+        </li>
+    </ul>
+
+    <div style="min-width: 150px;" class="d-none d-md-block"></div>
+</div>

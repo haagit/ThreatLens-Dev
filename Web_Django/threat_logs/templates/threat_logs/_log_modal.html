@@ -1,0 +1,151 @@
+<!-- 상세정보 모달 창 -->
+<div class="modal modal-blur fade" id="modal-log-detail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ti ti-info-circle me-2"></i>로그 상세 분석 정보</h5>
+                <span class="badge badge-outline text-blue ms-2" id="modal-log-id-display"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="row row-cards">
+                    <div class="col-12">
+                        <div class="card-table">
+                            <table class="table table-vcenter">
+                                <thead>
+                                    <tr>
+                                        <th colspan="4" class="text-center ps-3 border-top-wide border-azure bg-white">
+                                            <div class="h3 text-uppercase tracking-wider mb-0 fw-bold">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-inline me-1" width="24" height="24" viewBox="0 0 24 24" 
+                                                    stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 12h4.5l1.5 -6l4 12l2 -9l1.5 3h4.5" />
+                                                </svg>
+                                                네트워크 및 탐지 정보
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-secondary" style="width: 20%;">탐지 일시</td>
+                                        <td id="modal-detected-at" class="strong" style="width: 30%;"></td>
+                                        <td class="text-secondary" style="width: 20%;">조치 결과</td>
+                                        <td id="modal-action-taken-str"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">출발지(Src)</td>
+                                        <td><span id="modal-src-ip"></span> : <span id="modal-src-port"></span></td>
+                                        <td class="text-secondary">목적지(Dst)</td>
+                                        <td><span id="modal-dst-ip"></span> : <span id="modal-dst-port"></span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">MAC(Src)</td>
+                                        <td id="modal-src-mac" class="text-muted small"></td>
+                                        <td class="text-secondary">MAC(Dst)</td>
+                                        <td id="modal-dst-mac" class="text-muted small"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">프로토콜</td>
+                                        <td><span class="badge bg-purple-lt" id="modal-protocol"></span></td>
+                                        <td class="text-secondary">TTL</td>
+                                        <td id="modal-ttl"></td>
+                                    </tr>
+                                </tbody>
+
+                                <thead>
+                                    <tr>
+                                        <th colspan="4" class="text-center py-3 ps-3 border-top-wide border-azure bg-white">
+                                            <div class="h3 text-uppercase tracking-wider mb-0 fw-bold">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-inline me-1" width="24" height="24" viewBox="0 0 24 24" 
+                                                    stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+                                                    <path d="M21 21l-6 -6" /><path d="M12 7l0 3" /><path d="M12 10a1 1 0 1 1 0 2a1 1 0 0 1 0 -2" />
+                                                </svg>
+                                                탐지 분석 상세
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr id="row-policy-info">
+                                        <td class="text-secondary">탐지 유형</td>
+                                        <td id="modal-matched-type-str" class="text-body italic"></td>
+                                        <td class="text-secondary">정책 ID</td>
+                                        <td id="modal-policy-id" class="text-azure"></td>
+                                    </tr>
+
+                                    <tr id="row-policy-detail" class="d-none bg-azure-lt">
+                                        <td class="text-secondary">매칭 정책명</td>
+                                        <td id="modal-policy-name" class="strong text-body"></td>
+                                        <td class="text-secondary">등록 정보</td>
+                                        <td class="text-body">
+                                            <span id="modal-policy-creator" class="text-body fw-bold"></span>
+                                            (<span id="modal-policy-created-at" class="text-body italic"></span>)
+                                        </td>
+                                    </tr>
+                                    <tr id="row-policy-desc-area" class="d-none bg-azure-lt">
+                                        <td class="text-secondary">정책 상세 설명</td>
+                                        <td colspan="3" id="modal-policy-desc" class="small text-body italic"></td>
+                                    </tr>
+
+                                    <tr id="row-ai-analysis" class="d-none">
+                                        <td class="text-secondary">AI 점수 / 임계치</td>
+                                        <td>
+                                            <span class="status status-info" id="modal-ai-score"></span> 
+                                            <span class="text-muted mx-1">/</span>
+                                            <span id="modal-threshold" class="text-muted"></span>
+                                        </td>
+                                        <td class="text-secondary">AI 모델 버전</td>
+                                        <td id="modal-ai-version" class="text-muted"></td>
+                                    </tr>
+                                </tbody>
+
+                                <thead>
+                                    <tr>
+                                        <th colspan="4" class="text-center ps-3 border-top-wide border-azure bg-white">
+                                            <div class="h3 text-uppercase tracking-wider mb-0 fw-bold">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-inline me-1" width="24" height="24" viewBox="0 0 24 24" 
+                                                    stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" />
+                                                    <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M9 17h6" /><path d="M9 13h6" />
+                                                </svg>
+                                                콘텐츠 정보
+                                            </div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="text-secondary">도메인</td>
+                                        <td colspan="3" id="modal-domain" class="text-break strong"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">전체 URL</td>
+                                        <td colspan="3" id="modal-request-url" class="text-break"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">상세 설명</td>
+                                        <td colspan="3" id="modal-description" class="text italic"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">닫기</button>
+                <button type="button" id="btn-add-whitelist" class="btn btn-primary" onclick="transferDataToWhitelist()">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-shield-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 12l2 2l4 -4" /><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" /></svg>
+                    화이트리스트 추가
+                </button>
+                <button type="button" id="btn-add-blacklist" class="btn btn-danger" onclick="transferDataToBlacklist()">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-shield-check" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 12l2 2l4 -4" /><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" /></svg>
+                    블랙리스트 추가
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

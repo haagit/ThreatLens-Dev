@@ -1,0 +1,607 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_tags %}
+
+{% block content %}
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                <h2 class="page-title">화이트리스트 정책 관리</h2>
+            </div>
+            <div class="col-auto ms-auto d-print-none">
+                <div class="btn-list">
+
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="ti ti-file-export me-2"></i>내보내기
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                            <button class="dropdown-item" type="button" onclick="exportData('{% url 'policy:whitelist_export' %}', 'csv')">
+                                <i class="ti ti-file-spreadsheet me-2 text-success"></i>CSV 파일(.csv)
+                            </button>
+                            <button class="dropdown-item" type="button" onclick="exportData('{% url 'policy:whitelist_export' %}', 'txt')">
+                                <i class="ti ti-file-text me-2 text-primary"></i>텍스트 파일(.txt)
+                            </button>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-primary d-none d-sm-inline-block" data-bs-toggle="modal" data-bs-target="#modal-add">
+                        <i class="ti ti-plus me-2"></i>허용 정책 추가
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="container-xl mt-3">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                <div class="d-flex">
+                    <div>
+                        {% if 'error' in message.tags %}
+                            <i class="ti ti-alert-circle me-2"></i>
+                        {% else %}
+                            <i class="ti ti-check me-2"></i>
+                        {% endif %}
+                    </div>
+                    <div>{{ message.message }}</div>
+                </div>
+                <a class="btn-close" data-bs-dismiss="alert" aria-label="close"></a>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+
+
+
+<div class="page-body">
+    <div class="container-xl">
+        <div class="card mb-3">
+            <form action="" method="get">
+                <div class="card-body mx-auto" style="max-width: 1500px; width: 100%;">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted">정책 ID</label>
+                            <input type="text" name="policy_id" class="form-control" placeholder="예: w_001" value="{{ search_policy_id }}">
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted">정책명</label>
+                            <input type="text" name="policy_name" class="form-control" placeholder="정책 명칭 검색" value="{{ search_policy_name }}">
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted">도메인</label>
+                            <input type="text" name="domain" class="form-control" placeholder="예: google" value="{{ search_domain }}">
+                        </div>
+                    </div>
+
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted">등록일</label>
+                                <div class="input-icon">
+                                        <span class="input-icon-addon">
+                                            <i class="ti ti-calendar"></i>
+                                        </span>
+                                        <input class="form-control" placeholder="기간 선택" id="datepicker-range" name="date_range" readonly>
+                                </div>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted">적용 여부</label>
+                            <select name="is_apply" class="form-select">
+                                <option value="all" {% if search_is_apply == 'all' %}selected{% endif %}>전체</option>
+                                <option value="{{ STATUS.ACTIVE }}" {% if search_is_apply == STATUS.ACTIVE|stringformat:"i" %}selected{% endif %}>적용중</option>
+                                <option value="{{ STATUS.INACTIVE }}" {% if search_is_apply == STATUS.INACTIVE|stringformat:"i" %}selected{% endif %}>미적용</option>
+                                <option value="{{ STATUS.DELETED }}" {% if search_is_apply == STATUS.DELETED|stringformat:"i" %}selected{% endif %}>삭제된 정책</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted">등록자(계정)</label>
+                            <select name="creator" class="form-select">
+                                <option value="all" {% if search_creator == 'all' %}selected{% endif %}>전체</option>
+                                {% for username in all_users %}
+                                    <option value="{{ username }}" {% if search_creator == username %}selected{% endif %}>
+                                        {{ username }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6 d-flex justify-content-end align-items-center">
+                            <div class="btn-list">
+                                <button type="button" class="btn btn-link link-secondary" onclick="location.href='?'">
+                                    <i class="ti ti-refresh me-1"></i> 필터 초기화
+                                </button>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="ti ti-search me-2"></i>검색하기
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+
+            <div class="card-header justify-content-between">
+                <h3 class="card-title">정책 목록<span class="badge badge-outline text-muted ms-2 fw-normal" 
+                    style="font-size: 0.7rem;">Total: {{ page_obj.paginator.count }}</span></h3>
+                <button class="btn btn-outline-danger btn-sm" onclick="confirmDelete()">
+                    <i class="ti ti-trash me-2"></i>선택 삭제
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable table-hover">
+                    <thead>
+                        <tr>
+                            <th class="w-1"><input class="form-check-input m-0 align-middle" type="checkbox" id="check-all"></th>
+                            <th>정책ID</th>
+                            <th>정책명</th>
+                            <th>허용 도메인</th>
+                            <th>적용 여부</th>
+                            <th>등록 정보</th>
+                            <th>수정 정보</th>
+                            <th>비고</th>
+                            <th class="w-1"></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for policy in page_obj %}
+                        <tr style="cursor: pointer;" onclick="handleRowClick(event, this)">
+                            <td><input class="form-check-input m-0 align-middle row-check" type="checkbox" 
+                                value="{{ policy.policy_id }}" onclick="event.stopPropagation();"></td>
+                            <td><span class="text-muted">{{ policy.policy_id }}</span></td>
+                            <td>{{ policy.policy_name }}</td>
+                            <td>{{ policy.domain }}</td>
+                            <td data-is-apply="{{ policy.is_apply }}">
+                                {% if policy.is_apply == STATUS.ACTIVE %}
+                                <span class="badge bg-success me-1"></span> 
+                                {% elif policy.is_apply == STATUS.INACTIVE %}
+                                <span class="badge bg-warning me-1"></span> 
+                                {% else %}
+                                <span class="badge bg-secondary me-1"></span>
+                                {% endif %}
+                                {{ policy.get_is_apply_display }}
+                            </td>
+                            <td>
+                                <div class="small fw-bold"><strong>{{ policy.creator.username }}</strong></div>
+                                <div class="text-muted small">{{ policy.created_at|date:"Y-m-d H:i" }}</div>
+                            </td>
+                            <td>
+                                {% if policy.updator %}
+                                    <div class="small fw-bold text-azure">{{ policy.updator.username }}</div>
+                                    <div class="text-muted small">{{ policy.updated_at|date:"Y-m-d H:i" }}</div>
+                                {% else %}
+                                    <span class="text-muted small">-</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ policy.description|default:"-" }}</td>
+                            <td>
+                                {% if policy.is_apply == STATUS.DELETED %}
+                                    <button class="btn btn-sm btn-outline-success" onclick="event.stopPropagation(); restorePolicy('{{ policy.policy_id }}')">복구</button>
+                                {% else %}
+                                    <button class="btn btn-sm btn-outline-primary edit-btn" 
+                                    data-bs-toggle="modal" data-bs-target="#modal-edit" 
+                                    onclick="event.stopPropagation();">수정</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="11" class="text-center">현재 등록된 화이트리스트 정책이 없습니다.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 페이지네이션 include -->
+            {% include "pagination.html" %}
+        </div>
+    </div>
+</div>
+
+<!-- 수정 모달창 -->
+<div class="modal modal-blur fade" id="modal-edit" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <form id="edit-policy-form" method="post" action="{% url 'policy:whitelist' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action_mode" value="edit">
+
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">화이트 리스트 정책 수정 팝업창</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label d-flex justify-content-between align-items-center">
+                                <span>정책ID</span>
+                                <a id="edit-modal-log-link" href="{% url 'threat_logs:log_index' %}" class="text-info d-flex align-items-center ms-2" 
+                                    style="text-decoration: none; font-size: 0.9rem;" target="_self" title="이 정책의 로그 보기">
+                                    <i class="ti ti-external-link me-1"></i>관련 로그 확인
+                                </a>
+                            </label>
+                            <input type="text" class="form-control bg-light" id="edit-policy-id" name="policy_id" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">최종 수정자</label>
+                            <input type="text" class="form-control bg-light" value="{{ request.user.username }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">정책명</label>
+                            <input type="text" class="form-control" id="edit-policy-name" name="policy_name">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">허용 도메인</label>
+                            <input type="text" class="form-control" id="edit-domain" name="domain">
+                            <div id="edit-domain-feedback"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">적용 여부</label>
+                            <select name="is_apply" class="form-select" id="edit-is-apply">
+                                <option value="1">즉시 적용 (Active)</option>
+                                <option value="0">미적용 (Inactive)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">상세 메모</label>
+                            <textarea class="form-control" rows="3" id="edit-memo" name="description"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">수정 일시</label>
+                            <input type="text" class="form-control bg-light" id="edit-reg-date" name="edit_date" readonly>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">취소 버튼</button>
+                    <button type="button" class="btn btn-primary ms-auto" onclick="validateAndSaveWhitelist('edit')">정책 수정 확인</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include 'policy/modals/modal_add_whitelist.html' %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/policy/whitelist.js' %}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() 
+    {
+        /**
+         * [기능 1] Litepicker 달력 기능 - 등록일 범위 선택 달력 초기화
+         */
+        window.dateRangePicker = new Litepicker({
+            element: document.getElementById('datepicker-range'),
+            singleMode: false,  // 기간 선택 모드
+            numberOfColumns: 2, // 2개월씩 보기
+            numberOfMonths: 2,
+            showTooltip: true,
+            format: 'YYYY-MM-DD',
+            dropdowns: {
+                minYear: 2020,
+                maxYear: null,
+                months: true,
+                years: true
+            },
+            buttonText: {
+                apply: "적용",
+                cancel: "취소",
+            },
+        });
+
+        /**
+         * [기능 2] 정책 추가 모달 제어
+         * - 직접 등록 시: 검색 필터 값을 자동으로 채움
+         * - 로그 분석 등록 시: transferDataToWhitelist에서 넣은 값을 유지함
+         */
+        document.querySelectorAll('[id^="modal-add"]').forEach(modalAdd => {
+            modalAdd.addEventListener('shown.bs.modal', function () {
+                const modal = this;
+                const form = modal.querySelector('form');
+
+                // 1) 등록 일시 세팅 (공통)
+                setTimeout(() => {
+                    const regDateInput = modal.querySelector('[name="reg_date"]');
+                    if (regDateInput) {
+                        // 만약 setCurrentTime이 ID만 받는다면
+                        if (regDateInput.id) {
+                            setCurrentTime(regDateInput.id);
+                        } else {
+                            // ID가 없는 경우를 대비해 직접 시간 입력 (common.js 로직 복사)
+                            const now = new Date();
+                            const formattedTime = now.getFullYear() + '-' + 
+                                String(now.getMonth() + 1).padStart(2, '0') + '-' + 
+                                String(now.getDate()).padStart(2, '0') + ' ' + 
+                                String(now.getHours()).padStart(2, '0') + ':' + 
+                                String(now.getMinutes()).padStart(2, '0') + ':' + 
+                                String(now.getSeconds()).padStart(2, '0');
+                            regDateInput.value = formattedTime;
+                        }
+                    }
+                    // 2) 로그 기반 등록인지 직접 등록인지 판별
+                    // log_id 값이 비어있다면 '직접 등록' 상황으로 간주하고 검색바 값을 가져옴
+                    const logIdInput = modal.querySelector('[name="log_id"]');
+                    if (!logIdInput || !logIdInput.value) {
+                        // 폼 action을 기보 정책 관리 url로 설정
+                        if (form && !form.action.includes('add_whitelist')) {
+                            form.action = "{% url 'policy:whitelist' %}"; 
+                        }                        
+
+                        // 메인 화면 검색바 값 동기화
+                        const searchDomainInput = document.querySelector('input[name="domain"]');
+                        const searchPolicyInput = document.querySelector('input[name="policy_name"]');
+                        
+                        const domainVal = searchDomainInput ? searchDomainInput.value : "";
+                        const policyVal = searchPolicyInput ? searchPolicyInput.value : "";
+
+                        // 모달 내부 Input에 값 삽입
+                        const modalDomain = modal.querySelector('[name="domain"]');
+                        if (modalDomain && domainVal && !modalDomain.value) {
+                            modalDomain.value = domainVal;
+                        }
+
+                        const modalPolicy = modal.querySelector('[name="policy_name"]');
+                        if (modalPolicy && policyVal && !modalPolicy.value) {
+                            modalPolicy.value = policyVal;
+                        }
+                    } else {
+                        // 로그 분석 통한 등록
+                        console.log("로그 데이터를 기반으로 모달이 열렸습니다. (ID:", logIdInput.value, ")");
+                    }
+                },100);
+            });
+
+            // 모달이 닫힐 때 폼 초기화 로직 추가 (다음번 직접 등록을 위해)
+            modalAdd.addEventListener('hidden.bs.modal', function () {
+                const form = this.querySelector('form');
+                if (form) {
+                    form.reset();
+                    // hidden 필드 초기화
+                    form.querySelectorAll('input[type="hidden"]').forEach(h => {
+                        // csrf_token은 지우면 안됨
+                        if (h.name !== 'csrfmiddlewaretoken') h.value = "";
+                    });
+                    // action도 기본값으로 복구
+                    form.action = "{% url 'policy:whitelist' %}";
+                }
+            });
+        });
+        
+        /**
+         * [기능 3] 정책 수정 모달 제어
+         */
+        const modalEdit = document.getElementById('modal-edit');
+        if (modalEdit) {
+            modalEdit.addEventListener('show.bs.modal', function (event) {
+                // 수정 버튼을 클릭한 트리거 요소(버튼) 찾기
+                const button = event.relatedTarget; 
+                
+                // 현재 행(tr)에서 데이터 추출
+                const row = button.closest('tr');
+                // 테이블 셀 순서에 따른 데이터 추출 (1부터 시작)
+                // 1: 체크박스, 2: 정책ID, 3: 정책명, 4: 허용 도메인, 5: 적용 여부...
+                const policyId = row.querySelector('td:nth-child(2)').textContent.trim();
+                const policyName = row.querySelector('td:nth-child(3)').textContent.trim();
+                const domain = row.querySelector('td:nth-child(4)').textContent.trim();
+                
+                // 수정 후 (데이터 속성 활용)
+                const isApplyValue = row.querySelector('td:nth-child(5)').dataset.isApply;
+                
+                let memo = row.querySelector('td:nth-child(8)').textContent.trim();
+                if (memo === "-") memo = "";
+
+                // 모달 입력칸에 데이터 채우기
+                const idInput = document.getElementById('edit-policy-id');
+                if (idInput) idInput.value = policyId;
+
+                document.getElementById('edit-policy-name').value = policyName;
+                document.getElementById('edit-domain').value = domain;
+                document.getElementById('edit-memo').value = memo;
+                document.getElementById('edit-is-apply').value = isApplyValue; // 추가
+
+                // 수정 일시는 현재 시간으로 세팅
+                if (typeof setCurrentTime === 'function') {
+                    setCurrentTime('edit-reg-date');
+                }
+            });
+        }
+
+    }); // DOMContentLoaded 끝
+
+
+    /**
+     *  행 클릭 시 실행되는 함수
+     */
+    function handleRowClick(event, row) {
+        // 0. 클릭된 요소가 체크박스나 버튼 자체라면 중복 실행 방지
+        if (event.target.tagName === 'INPUT' || event.target.tagName === 'BUTTON') {
+            return;
+        }
+
+        // 1. 만약 삭제 대기(-1) 상태인 행이라면 수정을 막고 싶을 경우 조건 추가 가능
+        const statusText = row.querySelector('td:nth-child(5)').textContent;
+        if (statusText.includes('삭제대기')) return;
+
+        // 2. 해당 행 안에 있는 '수정' 버튼을 찾습니다.
+        const editBtn = row.querySelector('.edit-btn');
+        
+        if (editBtn) {
+            // 모달 엘리먼트를 가져오기  
+            // HTML에 있는 실제 ID가 'modal-edit'인지 확인
+            const modalEl = document.getElementById('modal-edit'); 
+            
+            if (!modalEl) {
+                console.error("ID가 'modal-edit'인 모달을 찾을 수 없습니다. HTML ID를 확인하세요.");
+                // 대안: 버튼을 직접 클릭해서 모달을 띄웁니다.
+                editBtn.click();
+                return;
+            }
+
+            try {
+                // 부트스트랩 인스턴스 생성 및 실행
+                const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+                
+                // 기존 editBtn에 박혀있는 데이터 세팅 로직을 실행하기 위해 클릭 트리거
+                editBtn.click(); 
+                
+                // 모달 표시
+                modalInstance.show();
+            } catch (err) {
+                console.warn("부트스트랩 객체 제어 실패, 기본 클릭으로 대체합니다.");
+                editBtn.click();
+            }
+        }
+    }
+
+
+    /* --- [B] 이벤트 리스너 (디바운싱 적용) --- */
+    let debounceTimer;
+    // 추가 모달 리스너
+    const addDomainInput = document.getElementById('add-domain');
+    const addFeedback = document.getElementById('add-domain-feedback');
+    if (addDomainInput) {
+        addDomainInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => checkWhiteDomainDuplication(addDomainInput, addFeedback), 300);
+        });
+    }
+    // 수정 모달 리스너
+    const editDomainInput = document.getElementById('edit-domain');
+    const editFeedback = document.getElementById('edit-domain-feedback');
+    const editPolicyIdInput = document.getElementById('edit-policy-id');
+    if (editDomainInput) {
+        editDomainInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            // 중요: 수정 모드일 때는 현재 정책의 ID를 같이 보내서 나 자신은 중복에서 제외시킵니다.
+            const currentId = editPolicyIdInput ? editPolicyIdInput.value.trim() : "";
+            debounceTimer = setTimeout(() => {
+                // API 파라미터 이름을 views.py와 맞춤 (policy_id)
+                checkWhiteDomainDuplication(editDomainInput, editFeedback, currentId);
+            }, 300);
+        });
+    }
+
+    
+    /**
+     * [함수] 선택 항목 1건 삭제 처리
+     */ 
+    function confirmDelete() {
+        // 1) 체크된 체크박스들을 모두 가져옴
+        const checkedBoxes = document.querySelectorAll('.row-check:checked');
+        const checkedCount = checkedBoxes.length;
+
+        // 2) 0개 선택 시
+        if (checkedCount === 0) {
+            alert("삭제할 항목을 선택해주세요.");
+            return;
+        }
+        // 3) 2개 이상 선택 시 (사용자 요청에 따라 1개만 허용)
+        if (checkedCount > 1) {
+            alert("보안 정책의 안전한 관리를 위해 한 번에 1개의 항목만 삭제 가능합니다.\n현재 " + checkedCount + "개가 선택되었습니다.");
+            return;
+        }
+
+        // 4) 딱 1개만 선택된 경우 로직 진행
+        const targetRow = checkedBoxes[0].closest('tr');
+        const policyId = targetRow.querySelector('td:nth-child(2)').textContent.trim();
+        const policyName = targetRow.querySelector('td:nth-child(3)').textContent.trim();
+
+
+        // 현재 검색 필터 상태 확인
+        const searchStatus = document.querySelector('select[name="is_apply"]').value;
+        
+        let confirmMsg = "";
+        if (searchStatus === "{{ STATUS.DELETED }}") {
+            // 이미 삭제된 정책 목록일 경우
+            confirmMsg = `[주의] [${policyId}] 정책을 '영구 삭제' 하시겠습니까?\n이 작업은 되돌릴 수 없으며, DB에서 완전히 삭제됩니다.`;
+        } else {
+            // 일반 목록일 경우
+            confirmMsg = `[${policyId}] ${policyName}\n해당 정책을 삭제하시겠습니까?\n삭제된 정책은 검색 필터에서 복구할 수 있습니다.`;
+        }
+
+        if (confirm(confirmMsg)) {
+            // 실제 삭제를 위해 서버로 보낼 폼 생성 (또는 AJAX)
+            const deleteForm = document.createElement('form');
+            deleteForm.method = 'POST';
+            deleteForm.action = "{% url 'policy:whitelist' %}"; // 동일한 뷰로 전송
+            
+            // CSRF 토큰 추가
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = '{{ csrf_token }}';
+            
+            // 삭제 모드 및 ID 추가
+            const modeInput = document.createElement('input');
+            modeInput.type = 'hidden';
+            modeInput.name = 'action_mode';
+            modeInput.value = 'delete';
+
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = 'policy_id';
+            idInput.value = policyId;
+
+            deleteForm.appendChild(csrfInput);
+            deleteForm.appendChild(modeInput);
+            deleteForm.appendChild(idInput);
+            
+            document.body.appendChild(deleteForm);
+            deleteForm.submit();
+        }
+    }
+
+
+    /**
+     * [함수] 삭제 복구
+     */
+    function restorePolicy(policyId) {
+        if (confirm("해당 정책을 다시 활성화(복구) 하시겠습니까?")) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{% url 'policy:whitelist' %}";
+            
+            const csrf = document.createElement('input');
+            csrf.type = 'hidden'; 
+            csrf.name = 'csrfmiddlewaretoken'; 
+            csrf.value = '{{ csrf_token }}';
+            
+            const mode = document.createElement('input');
+            mode.type = 'hidden'; 
+            mode.name = 'action_mode'; 
+            mode.value = 'restore'; // 복구 모드
+            
+            const id = document.createElement('input');
+            id.type = 'hidden'; 
+            id.name = 'policy_id'; 
+            id.value = policyId;
+
+            form.appendChild(csrf);
+            form.appendChild(mode);
+            form.appendChild(id);
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+</script>
+
+{% endblock %}

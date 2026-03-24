@@ -1,0 +1,126 @@
+<div class="card">
+            <div class="card-header">
+                <h3 class="card-title">로그 내역 <span class="badge badge-outline text-muted ms-2 fw-normal" 
+                    style="font-size: 0.7rem;">Total: {{ page_obj.paginator.count }}</span></h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable table-hover">
+                    <thead>
+                        <tr>
+                            <th class="w-1"><input class="form-check-input m-0" type="checkbox" id="check-all"></th>
+                            <th  class="w-1">id</th>
+                            <th class="text-center">탐지 일시</th>
+                            <th class="text-center">네트워크 정보 (출발지 ➔ 목적지)</th>
+                            <th class="text-center">프로토콜/포트</th>
+                            <th class="text-center">도메인 및 URL</th>
+                            <th class="text-center">정책 ID</th>
+                            <th class="text-center">탐지 유형</th>
+                            <th class="text-center">AI 점수</th>
+                            <th class="text-center">조치</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in page_obj %}
+                        <tr id="log-row-{{ log.log_id }}" style="cursor: pointer;" 
+                            onclick="handleLogRowClick(event, '{{ log.log_id }}')">
+                            <td onclick="event.stopPropagation();">
+                                <input class="form-check-input m-0 align-middle row-check" type="checkbox" value="{{ log.log_id }}">
+                            </td>
+
+                            <td class="matched-type-column"><span class="text-muted">{{ log.log_id }}</span></td>
+                            <td class="text-center">
+                                <div>
+                                    <span  class="fw-bold text-nowrap">{{ log.detected_at|date:"Y-m-d" }} </span>
+                                    <span  class="fw-bold text-muted">{{ log.detected_at|date:"( H:i:s.u )" }} </span>
+                                </div>                           
+                            </td>
+                            <td >
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <span class="text-reset" style="font-size: 1rem;">{{ log.src_ip }}</span>
+                                    <i class="ti ti-arrow-right mx-2 text-muted" style="font-size: 0.8rem;"></i>
+                                    <span class="text-reset fw-bold" style="font-size: 1rem;">{{ log.dst_ip }}</span>
+                                </div>
+                            </td>
+                            <td class="align-middle">
+                                <div class="d-flex align-items-center justify-content-center">
+                                    <span class="badge bg-blue-lt">{{ log.get_protocol_display|default:log.protocol }}</span>
+                                    <span class="text-muted ms-1" style="font-size: 0.9rem;">:{{ log.dst_port }}</span>
+                                </div>
+                            </td>
+                            <td class="align-middle" style="max-width: 300px;" >
+                                <div class="d-flex flex-column align-items-center">
+                                    <div class="text-truncate fw-bold text-dark w-100 text-center" title="{{ log.domain }}">{{ log.domain }}</div>
+                                    <div class="text-truncate small text-muted w-100 text-center" title="{{ log.request_url }}">{{ log.request_url }}</div>
+                                </div>
+                            </td>
+
+                            <td class="text-center align-middle">
+                                {% if log.policy_id %}
+                                    <a href="javascript:void(0);" 
+                                        onclick="event.stopPropagation(); openPolicyDetail('{{ log.policy_id }}', '{{ log.matched_type }}');" 
+                                        class=" badge bg-green-lt
+                                                {% if log.policy_id|slice:':2' == 'w' %}text-blue
+                                                {% elif log.policy_id|slice:':2' == 'b' %}text-red
+                                                {% else %}text-muted{% endif %}"> {{ log.policy_id }}                                    
+                                    </a>
+                                {% else %}
+                                    <span class="badge bg-purple-lt" title="AI 탐지 모델에 의해 식별됨">
+                                        <i class="ti ti-robot me-1"></i> AI ONLY
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+                                {% if log.matched_type == 1 %}
+                                    <span class="badge bg-green-lt">화이트</span>
+                                {% elif log.matched_type == 2 %}
+                                    <span class="badge bg-red-lt">블랙</span>
+                                {% else %}
+                                    <span class="badge bg-purple-lt">AI 분석</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if log.ai_score %}
+                                    <div class="fw-bold {% if log.ai_score >= 0.8 %}text-danger{% elif log.ai_score >= 0.5 %}text-warning{% else %}text-success{% endif %}">
+                                        {{ log.ai_score|floatformat:2 }}
+                                    </div>
+                                    <div class="progress progress-xs" style="width: 40px; margin: 0 auto;">
+                                        <div class="progress-bar {% if log.ai_score >= 0.8 %}bg-danger{% elif log.ai_score >= 0.5 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             style="width: {% widthratio log.ai_score 1 100 %}%"></div>
+                                    </div>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if log.action_taken == 1 %}
+                                    <span class="badge bg-success-lt">안전</span>
+                                {% elif log.action_taken == 2 %}
+                                    <span class="badge bg-warning-lt">경고</span>
+                                {% else %}
+                                    <span class="badge bg-danger-lt">차단</span>
+                                {% endif %}
+                            </td>
+                            
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="12" class="text-center py-5">
+                                <div class="empty">
+                                    <div class="empty-icon"><i class="ti ti-database-off"></i></div>
+                                    <p class="empty-title">검색 결과가 없습니다.</p>
+                                    <p class="empty-subtitle text-muted">필터 조건을 변경하거나 검색어를 확인해 주세요.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div>
+                {% include "pagination.html" %}
+            </div>
+        </div>
+    </div>
+</div>

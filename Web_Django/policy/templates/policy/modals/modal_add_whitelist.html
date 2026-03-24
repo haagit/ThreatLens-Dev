@@ -1,0 +1,59 @@
+<!-- 추가 모달 창 -->
+<div class="modal modal-blur fade" id="{{ modal_id|default:'modal-add' }}" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form id="{{ form_id|default:'add-policy-form' }}" method="post" action="{% url 'policy:whitelist' %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title">새 화이트 리스트 정책 추가 팝업창</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">정책ID</label>
+                            <input type="text" class="form-control bg-light" value="시스템 자동 생성 예정" readonly
+                            style="color: #666; font-style: italic;" data-bs-toggle="tooltip" title="저장 시 'w_0000000001' 형식으로 번호가 부여됩니다."> 
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">등록자</label>
+                            <input type="text" class="form-control bg-light" value="{{ request.user.username }}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">정책명</label>
+                            <input type="text" class="form-control" name="policy_name" id="add-policy-name" placeholder="필터바 입력값 자동 채움 가능">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">도메인</label>
+                            <input type="text" class="form-control" name="domain" id="add-domain" placeholder="중복 체크 대상">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">상세설명(메모)</label>
+                            <textarea class="form-control" rows="3" name="description" id="add-memo"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">적용 여부</label>
+                            <select name="is_apply" class="form-select">
+                                <option value="1" selected>즉시 적용 (활성)</option>
+                                <option value="0">미적용 (비활성)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">등록 일시</label>
+                            <input type="text" class="form-control bg-light" id="add-reg-date" name="reg_date" readonly>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" name="log_id" id="add-log-id">
+                <input type="hidden" name="policy_id" id="add-policy-id-from-log">
+                <input type="hidden" name="matched_type" id="add-matched-type">
+                <input type="hidden" name="ai_score" id="add-ai-score">
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal">취소</button>
+                    <button type="button" class="btn btn-primary ms-auto" onclick="validateAndSaveWhitelist('add',this)">정책 추가 확인</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

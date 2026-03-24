@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                <h2 class="page-title">접근 허용 시간 정책 관리</h2>
+                <div class="text-muted mt-1">네트워크 접근이 허용되는 요일 및 시간대 정책을 설정하고 관리합니다.</div>
+            </div>
+            
+            <div class="col-auto ms-auto d-print-none">
+                <div class="btn-list">
+                    <a href="#" class="btn btn-primary d-none d-sm-inline-block">
+                        <i class="ti ti-plus me-2"></i>새 정책 추가
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-xl mt-3">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                <div class="d-flex">
+                    <div><i class="ti ti-{% if 'error' in message.tags %}alert-circle{% else %}check{% endif %} me-2"></i></div>
+                    <div>{{ message.message }}</div>
+                </div>
+                <a class="btn-close" data-bs-dismiss="alert"></a>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+        
+        <div class="card mb-3">
+            <form id="searchForm" method="GET" action="">
+                <div class="card-body mx-auto" style="max-width: 1500px; width: 100%;"> 
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">정책 명칭 / ID</label>
+                            <input type="text" name="search_keyword" class="form-control form-control-sm" 
+                                   placeholder="ID 또는 정책명 입력" value="{{ params.search_keyword }}">
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">등록자</label>
+                            <select name="creator" class="form-select form-select-sm">
+                                <option value="all">전체 등록자</option>
+                                {% for user in all_users %}
+                                    <option value="{{ user.id }}" {% if params.creator == user.id|stringformat:"i" %}selected{% endif %}>{{ user.username }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">적용 요일 유형</label>
+                            <select name="days_type" class="form-select form-select-sm">
+                                <option value="all">전체 요일</option>
+                                <option value="127" {% if params.days_type == '127' %}selected{% endif %}>매일 (월-일)</option>
+                                <option value="62" {% if params.days_type == '62' %}selected{% endif %}>평일 (월-금)</option>
+                                <option value="65" {% if params.days_type == '65' %}selected{% endif %}>주말 (토-일)</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-3 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">정책 등록일</label>
+                            <div class="input-icon">
+                                <span class="input-icon-addon"><i class="ti ti-calendar"></i></span>
+                                <input type="text" name="date_range" id="datepicker-range" class="form-control form-control-sm" 
+                                       placeholder="기간 선택" value="{{ params.date_range }}" readonly>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-9 col-sm-6">
+                            <label class="form-label small fw-bold text-muted mb-1">정책 설명(Description) 검색</label>
+                            <input type="text" name="description" class="form-control form-control-sm" 
+                                   placeholder="설명 내용에 포함된 키워드 입력" value="{{ params.description }}">
+                        </div>
+                        
+                        <div class="col-md-3 col-sm-6">
+                            <div class="btn-list justify-content-end flex-nowrap">
+                                <a href="." class="btn btn-link link-secondary">
+                                    <i class="ti ti-refresh me-1"></i>필터 초기화
+                                </a>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="ti ti-search me-1"></i>정책 검색
+                                </button>
+                            </div> 
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">시간 정책 리스트 <span class="badge badge-outline text-muted ms-2 fw-normal" 
+                    style="font-size: 0.7rem;">Total: {{ page_obj.paginator.count }}</span></h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table card-table table-vcenter text-nowrap datatable table-hover">
+                    <thead>
+                        <tr>
+                            <th class="w-1">ID</th>
+                            <th>정책 명칭</th>
+                            <th class="text-center">적용 시간 (Start ~ End)</th>
+                            <th class="text-center">적용 요일</th>
+                            <th>등록자</th>
+                            <th>등록 일시</th>
+                            <th class="w-1"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for policy in page_obj %}
+                        <tr>
+                            <td><span class="text-muted">{{ policy.time_zone_id }}</span></td>
+                            <td><span class="fw-bold">{{ policy.time_zone_name }}</span></td>
+                            <td class="text-center">
+                                <span class="badge bg-azure-lt" style="font-size: 0.85rem;">
+                                    {{ policy.start_time|time:"H:i" }} ~ {{ policy.end_time|time:"H:i" }}
+                                </span>
+                                <div class="small text-muted mt-1">UTC +{{ policy.utc }}</div>
+                            </td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-1">
+                                    <span class="badge {% if policy.days_of_week == 127 %}bg-green{% else %}bg-secondary{% endif %}">
+                                        {% if policy.days_of_week == 127 %}매일{% else %}지정 요일{% endif %}
+                                    </span>
+                                </div>
+                                <div class="small text-muted mt-1">Mask: {{ policy.days_of_week }}</div>
+                            </td>
+                            <td>
+                                <div>{{ policy.creator.username }}</div>
+                                <div class="small text-muted">Upd: {{ policy.updator.username }}</div>
+                            </td>
+                            <td>
+                                <div>{{ policy.created_at|date:"Y-m-d" }}</div>
+                                <div class="small text-muted">{{ policy.created_at|date:"H:i:s" }}</div>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-list flex-nowrap">
+                                    <a href="#" class="btn btn-sm btn-white">수정</a>
+                                    <button class="btn btn-sm btn-outline-danger">삭제</button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="empty">
+                                    <div class="empty-icon"><i class="ti ti-calendar-off"></i></div>
+                                    <p class="empty-title">등록된 시간 정책이 없습니다.</p>
+                                    <p class="empty-subtitle text-muted">새로운 접근 제어 시간 정책을 추가해 보세요.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="card-footer d-flex align-items-center">
+                {% include "pagination.html" %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

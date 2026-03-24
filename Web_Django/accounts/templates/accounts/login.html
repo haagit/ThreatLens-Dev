@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    {% load static %}
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>ThreatLens - Login</title>
+
+    <link rel="stylesheet" href="{% static 'css/tabler.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/static.css' %}" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"
+    />
+  </head>
+  <body>
+    <div class="page page-center">
+      <div class="container container-tight py-4">
+        <div class="text-center mb-4">
+          <!-- BEGIN NAVBAR LOGO -->
+          <div style="font-size: 30px">
+            <i class="ti ti-shield-check" style="color: #066fd1"></i>
+            <h1 class="navbar-brand navbar-brand-autodark">ThreatLens</h1>
+          </div>
+          <!-- END NAVBAR LOGO -->
+        </div>
+        <div class="card card-md">
+          <div class="card-body">
+            <h2 class="h2 text-center mb-4">Login to your account</h2>
+            <form id="login-form" method="post" autocomplete="off">
+              {% csrf_token %} {% if form.errors %}
+              <div class="alert alert-danger">
+                아이디 또는 비밀번호가 올바르지 않습니다.
+              </div>
+              {% endif %}
+              <div class="mb-3">
+                <label class="form-label">Manager account</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="ID"
+                  autocomplete="off"
+                  id="floatingAccount"
+                  name="username"
+                />
+              </div>
+              <div class="mb-2">
+                <label class="form-label"> Password </label>
+                <div class="input-group input-group-flat">
+                  <input
+                    type="password"
+                    class="form-control"
+                    placeholder="password"
+                    autocomplete="off"
+                    id="floatingPassword"
+                    name="password"
+                  />
+                </div>
+              </div>
+              <div class="form-footer">
+                <button type="submit" class="btn btn-primary w-100">
+                  Sign in
+                </button>
+              </div>
+            </form>
+
+            {% comment %}
+            <div id="otp-modal" style="display: none; position: fixed">
+              <h3>Google OTP 인증</h3>
+              <img id="qr-code-img" src="" width="200" />
+              <input
+                type="text"
+                id="otp-token"
+                placeholder="6자리 숫자 입력"
+                autocomplete="off"
+              />
+              <button onclick="submitOTP()">확인</button>
+            </div>
+            {% endcomment %}
+          </div>
+        </div>
+      </div>
+      <div
+        class="modal modal-blur fade"
+        id="modal-otp"
+        tabindex="-1"
+        role="dialog"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-3 modal-dialog-centered" role="document">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Google OTP 인증</h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="close"
+              ></button>
+            </div>
+            <div class="modal-body text-center">
+              <div id="qr-container" class="mb-3" style="display: none">
+                <img
+                  id="qr-code-img"
+                  width="150px"
+                  height="150px"
+                  src=""
+                  width="max-width: 100%; height: auto;"
+                />
+                <p class="text-muted small mt-2">
+                  앱에서 QR 코드를 스캔하세요.
+                </p>
+              </div>
+              <div class="form-floating mb-3">
+                <input
+                  type="text"
+                  id="otp-token"
+                  class="form-control"
+                  placeholder="6자리 숫자 입력"
+                  autocomplete="off"
+                  maxlength="6"
+                />
+                <label for="otp-token">인증번호 6자리</label>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn me-auto" data-bs-dismiss="modal">
+                Close
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                onclick="submitOTP()"
+              >
+                인증하기
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEGIN PAGE SCRIPTS -->
+    <script src="{% static 'js/tabler.min.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0-beta17/dist/js/tabler.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      document
+        .getElementById("otp-token")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") {
+            submitOTP();
+          }
+        });
+
+      document
+        .getElementById("modal-otp")
+        .addEventListener("shown.bs.modal", function () {
+          document.getElementById("otp-token").focus();
+        });
+
+      document
+        .getElementById("modal-otp")
+        .addEventListener("hidden.bs.modal", function () {
+          document.getElementById("otp-token").value = "";
+        });
+
+      document.getElementById("login-form").onsubmit = async (e) => {
+        e.preventDefault();
+
+        let response = await fetch("{% url 'login' %}", {
+          method: "POST",
+          body: new FormData(e.target),
+          headers: { "X-CSRFToken": "{{csrf_token}}" },
+        });
+        let data = await response.json();
+
+        if (!response.ok) {
+          alert(data.message || "로그인에 실패했습니다.");
+          return;
+        }
+
+        if (data.status === "require_otp") {
+          const qrContainer = document.getElementById("qr-container");
+          const qrImg = document.getElementById("qr-code-img");
+
+          if (data.is_first_time && data.qr_image) {
+            qrImg.src = "data:image/png;base64," + data.qr_image;
+            qrContainer.style.display = "block"; // 처음이면 QR 보이기
+          } else {
+            qrContainer.style.display = "none"; // 이미 등록됐으면 QR 숨기기
+          }
+          const modalOtpElement = document.getElementById("modal-otp");
+          const modal = new bootstrap.Modal(modalOtpElement);
+          modal.show();
+        }
+      };
+
+      async function submitOTP() {
+        let token = document.getElementById("otp-token").value;
+        if (token.length !== 6) {
+          alert("6자리 숫자를 입력해주세요.");
+          return;
+        }
+
+        let formData = new FormData();
+        formData.append("token", token);
+
+        let response = await fetch("{% url 'accounts:otp_verify' %}", {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": "{{ csrf_token }}",
+          },
+          body: formData,
+        });
+        if (response.ok) window.location.href = "{% url 'dashboard:main' %}";
+        else alert("인증번호가 올바르지 않습니다.");
+      }
+    </script>
+    <!-- END PAGE SCRIPTS -->
+  </body>
+</html>

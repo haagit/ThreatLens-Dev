@@ -1,0 +1,462 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}정책 관리 - ThreatLens{% endblock %}
+{% block extra_head %}
+<style>
+    /* 로그 컨테이너 전용 호버 효과 */
+    #m-log-container {
+        transition: all 0.2s ease-in-out; /* 부드러운 전환 효과 */
+    }
+
+    #m-log-container:hover {
+        border-color: #4299e1 !important; /* Tabler azure 색상 */
+        background-color: #f8fafc !important; /* 약간 더 밝은 배경 */
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important; /* 떠오르는 느낌의 그림자 */
+        transform: translateY(-2px); /* 살짝 위로 이동 */
+    }
+
+    /* 클릭 가능하다는 것을 알려주는 텍스트 안내 (선택 사항) */
+    #m-log-container::after {
+        content: "클릭하여 전체 로그 보기 ↗";
+        display: block;
+        text-align: right;
+        font-size: 0.7rem;
+        color: #4299e1;
+        margin-top: 5px;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+
+    #m-log-container:hover::after {
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                <h2 class="page-title">보안 정책 현황</h2>
+                <div class="text-muted mt-1">최근 추가된 정책 리스트를 확인합니다.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="container-xl">
+
+        <div class="row row-cards row-deck mb-3">
+            
+            <div class="col-sm-6 col-lg-4">
+                <div class="card card-sm border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-success-lt text-success avatar shadow-none">
+                                    <i class="ti ti-shield-check" style="font-size: 1.5rem;"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium" style="color: #495057;">활성 화이트리스트</div>
+                                <div class="text-muted small"><strong>{{ active_whitelist|intcomma }}</strong> / {{ total_whitelist|intcomma }} 건 적용 중</div>
+                                <div class="progress progress-sm mt-2" style="background-color: #f1f3f5; border: 1px solid #e9ecef; height: 8px;">
+                                    <div class="progress-bar bg-success" 
+                                        style="width: {{ whitelist_percent }}%; box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);" 
+                                        role="progressbar" aria-valuenow="{{ whitelist_percent }}" aria-valuemin="0" aria-valuemax="100">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-4">
+                <div class="card card-sm border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-danger-lt text-danger avatar shadow-none">
+                                    <i class="ti ti-shield-lock" style="font-size: 1.5rem;"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium" style="color: #495057;">활성 블랙리스트</div>
+                                <div class="text-muted small"><strong>{{ active_blacklist|intcomma }}</strong> / {{ total_blacklist|intcomma }} 건 적용 중</div>
+                                <div class="progress progress-sm mt-2" style="background-color: #f1f3f5; border: 1px solid #e9ecef; height: 8px;">
+                                    <div class="progress-bar bg-danger" 
+                                        style="width: {{ blacklist_percent|default:0 }}%; box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);" 
+                                        role="progressbar" aria-valuenow="{{ blacklist_percent|default:0 }}" aria-valuemin="0" aria-valuemax="100">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-12 col-lg-4">
+                <div class="card card-sm border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-auto">
+                                <span class="bg-purple-lt text-purple avatar shadow-none">
+                                    <i class="ti ti-robot" style="font-size: 1.5rem;"></i>
+                                </span>
+                            </div>
+                            <div class="col">
+                                <div class="font-weight-medium" style="color: #495057;">AI 자동 생성</div>
+                                <div class="text-muted small">
+                                    <strong>{{ ai_generated|intcomma }}</strong> 건 
+                                    <span class="badge bg-purple-lt text-purple ms-1" style="font-size: 0.6rem;">NEW</span>
+                                </div>
+                                <div class="text-muted small mt-2">ThreatLens 탐지 기반</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="container-xl">
+        <div class="row row-cards">
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success-lt">
+                        <h3 class="card-title text-success">
+                            <i class="ti ti-shield-check me-2"></i>최근 화이트리스트
+                        </h3>
+                    </div>
+                    <div class="table-responsive" style="min-height: 300px;">
+                        <table class="table table-vcenter card-table table-hover table-threat">
+                            <thead>
+                                <tr style="background: #f8f9fa; border-bottom: 2px solid #e6e8e9;">
+                                    <th class="text-center">ID</th>
+                                    <th>정책명</th>
+                                    <th>허용 도메인</th>
+                                    <th>등록일</th>
+                                    <th class="text-center">상태</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in recent_whitelist %}
+                                <tr onclick="showPolicyDetail(this, 'white', event)" style="cursor: pointer;" 
+                                    data-id="{{ item.policy_id }}" 
+                                    data-name="{{ item.policy_name }}" 
+                                    data-target="{{ item.domain }}" 
+                                    data-date="{{ item.created_at|date:'Y-m-d H:i' }}"
+                                    data-update="{{ item.updated_at|date:'Y-m-d H:i' }}"
+                                    data-creator="{{ item.creator.username }}"
+                                    data-updator="{{ item.updator.username }}"
+                                    data-desc="{{ item.description|default:'등록된 메모가 없습니다.' }}"
+                                    data-status="{% if item.is_apply == 1 %}적용중{% else %}미적용{% endif %}">
+                                    
+                                    <td><span class="text-muted">{{ item.policy_id }}</span></td>
+                                    <td><div class="fw-bold">{{ item.policy_name }}</div></td>
+                                    <td class="text-primary">{{ item.domain }}</td>
+                                    <td class="small">{{ item.created_at|date:"Y-m-d" }}</td>
+                                    <td class="text-center">
+                                        <span class="badge 
+                                            {% if item.is_apply == 1 %}bg-success-lt text-success
+                                            {% elif item.is_apply == 0 %}bg-secondary-lt text-muted
+                                            {% else %}bg-red-lt text-danger{% endif %}">
+                                            {{ item.get_is_apply_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="ti ti-info-circle me-1"></i>최근 추가된 화이트리스트 정책이 없습니다.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer text-end">
+                        <a href="{% url 'policy:whitelist' %}" class="btn btn-ghost-success btn-sm">화이트리스트 상세 관리
+                            <i class="ti ti-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-danger-lt">
+                        <h3 class="card-title text-danger">
+                            <i class="ti ti-shield-x me-2"></i>최근 블랙리스트 (차단)
+                        </h3>
+                    </div>
+                    <div class="table-responsive" style="min-height: 300px;">
+                        <table class="table table-vcenter card-table table-hover table-threat">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">ID</th>
+                                    <th>정책명</th>
+                                    <th>차단 대상</th>
+                                    <th>위험 등급</th>
+                                    <th>등록일</th>
+                                    <th class="text-center">상태</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in recent_blacklist %}
+                                <tr onclick="showPolicyDetail(this, 'black', event)" style="cursor: pointer;" 
+                                    data-id="{{ item.policy_id }}"
+                                    data-name="{{ item.policy_name }}"
+                                    data-target="{{ item.domain }}"
+                                    data-date="{{ item.created_at|date:'Y-m-d H:i' }}"
+                                    data-status="{% if item.is_apply == 1 %}적용중{% else %}미적용{% endif %}"
+                                    data-desc="{{ item.description|default:'등록된 메모가 없습니다.' }}"
+                                    data-danger="{{ item.danger_level }}">
+                                    <td><span class="text-muted">{{ item.policy_id }}</span></td>
+                                    <td><span class="fw-bold">{{ item.policy_name }}</span></td>
+                                    <td>
+                                        <div class="fw-bold text-danger">{{ item.domain }}</div>
+                                    </td>
+                                    <td>
+                                        {% if item.danger_level == 2 %}
+                                            <span class="badge bg-red-lt text-white fw-bold">차단 (Lv.2)</span>
+                                        {% else %}
+                                            <span class="badge bg-orange-lt text-white fw-bold">경고 (Lv.1)</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small">{{ item.created_at|date:"Y-m-d" }}</td>
+                                    <td class="text-center">
+                                        <span class="badge 
+                                            {% if item.is_apply == 1 %}bg-success-lt text-success
+                                            {% elif item.is_apply == 0 %}bg-secondary-lt text-muted
+                                            {% else %}bg-red-lt text-danger{% endif %}">
+                                            {{ item.get_is_apply_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="6" class="text-center py-4 text-muted">최근 추가된 블랙리스트가 없습니다.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer text-end">
+                        <a href="{% url 'policy:blacklist' %}" class="btn btn-ghost-danger btn-sm">블랙리스트 상세 관리
+                            <i class="ti ti-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+<!-- 상세정보 모달창 -->
+<div class="modal modal-blur fade" id="modal-policy-detail" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="ti ti-info-circle me-2"></i>정책 최근 상세 정보 (<span id="m-policy-id"></span>)</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row bg-light rounded-3 p-3 mb-4 mx-0">
+
+                    <div class="col-lg-7">
+                        <div class="mb-2">
+                            <label class="form-label text-muted small mb-1">정책명 / 도메인</label>
+                            <div class="h3 mb-1" id="m-policy-name"></div>
+                            <div class="text-primary fw-medium" id="m-domain"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 text-lg-end">
+                            <label class="form-label text-muted small mb-1">현재 상태 / 누적 탐지</label>
+                            <div>
+                                <span class="badge bg-blue-lt" id="m-status"></span>
+                                <span class="badge bg-purple-lt ms-1">Total: <span id="m-det-count">0</span>건</span>
+                            </div>
+                    </div>
+                </div>
+                <div class="hr-text">상세 이력</div>
+                <div class="mb-4">
+                    <div class="subheader mb-2 text-yellow">
+                        <i class="ti ti-history me-1"></i>설정 변경 이력
+                    </div>
+                    <div class="card shadow-none border" style="max-height: 200px; overflow-y: auto;">
+                        <ul class="list-group list-group-flush small" id="m-history-list">
+                            </ul>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="subheader mb-2 text-azure">
+                        <i class="ti ti-activity me-1"></i>최근 탐지 현황 (5-tuple)
+                    </div>
+                    <div id="m-log-container" class="card shadow-none border p-2" 
+                        style="max-height: 250px; overflow-y: auto; background-color: #fcfcfd;"
+                        title="로그 관리 페이지에서 더 보기">
+                        <div id="m-log-list">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">닫기</button>    
+                <a href="#" id="m-list-btn" class="btn btn-outline-primary">목록에서 관리하기</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %} 
+<script>
+function showPolicyDetail(row, type, event) {
+    // 1. 클릭된 요소가 체크박스, 버튼, 링크 등이라면 상세 모달을 띄우지 않음 (이벤트 전파 방지)
+    if (event && event.target.closest('input, button, a, label')) return;
+
+    const policyId = row.getAttribute('data-id');
+    if (!policyId) return;
+
+    // 2. 부트스트랩 객체 미리 확보 (함수 상단에서 정의)
+    // Tabler 환경에서는 bootstrap이 window 객체에 바로 붙어있지 않을 수 있어 체크 보강
+    const bs = window.bootstrap || (typeof bootstrap !== 'undefined' ? bootstrap : null);
+        
+    fetch(`/policy/detail/${policyId}/`) // urls.py에 path('detail/<str:policy_id>/', ...)
+        .then(response =>{
+            if (!response.ok) {
+                // 404나 500 에러 발생 시 에러 던지기
+                throw new Error(`서버 응답 오류 (상태코드: ${response.status})`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            // 기본 정보 채우기
+            document.getElementById('m-policy-id').innerText = data.policy_id;
+            document.getElementById('m-policy-name').innerText = data.policy_name;
+
+            // 도메인 vs 카테고리 표시 (블랙리스트인 경우 카테고리 병기)
+            const domainEl = document.getElementById('m-domain');
+            if (data.policy_id.startsWith('b')) {
+                const levelBadge = data.danger_level === 2 ? 'bg-red-lt' : 'bg-orange-lt';
+                const levelText = data.danger_level === 2 ? '차단' : '경고';
+                
+                domainEl.innerHTML = `
+                    <span class="badge ${levelBadge} text-white me-1">${levelText}</span>
+                    <span class="badge bg-red-lt me-2">${data.category}</span>
+                    ${data.domain}
+                `;
+            } else {
+                domainEl.innerText = data.domain;
+            }
+
+            // 상태 배지 처리
+            const statusEl = document.getElementById('m-status'); // 변수 정의 필요
+            const isApply = data.is_apply;
+            if (isApply === 1) { // ACTIVE
+                statusEl.innerText = '적용 중';
+                statusEl.className = 'badge bg-success-lt';
+            } else if (isApply === 0) { // INACTIVE
+                statusEl.innerText = '미적용';
+                statusEl.className = 'badge bg-secondary-lt';
+            } else if (isApply === -1) { // DELETED
+                statusEl.innerText = '삭제됨';
+                statusEl.className = 'badge bg-red-lt';
+            }
+            document.getElementById('m-det-count').innerText = data.detection_count;
+            
+            // 변경 이력(AdminLog) 렌더링
+            const historyList = document.getElementById('m-history-list');
+            historyList.innerHTML = data.history.map(h => `
+                <li class="list-group-item px-0 py-3 border-bottom">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <span class="${h.label_class} py-1 px-2 fw-bold" style="font-size: 0.85rem; border-radius: 4px;">
+                                ${h.action_type}</span>
+                            <span class="ms-2 fw-bold text-dark" style="font-size: 0.95rem;">
+                                ${h.user}
+                            </span>
+                        </div>
+                        <div class="text-dark fw-medium" style="font-size: 0.85rem;">
+                            <i class="ti ti-calendar me-1"></i>${h.time}
+                        </div>
+                    </div>
+                    <div class="text-body" style="font-size: 0.9rem; line-height: 1.5; padding-left: 2px;">
+                        ${h.msg}
+                    </div>
+                </li>
+            `).join('') || '<li class="list-group-item px-0 text-muted py-4 text-center">변경 이력이 없습니다.</li>';
+            
+            // threat_logs 렌더링
+            const logList = document.getElementById('m-log-list');
+            if (logList) {
+                logList.innerHTML = data.recent_logs.map(l => `
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom-dashed">
+                        <div class="small">
+                            <span class="text-muted">${l.time}</span>
+                            <div class="fw-medium">${l.src_ip} <i class="ti ti-arrow-right"></i> ${l.dst_ip}</div>
+                        </div>
+                        <span class="badge ${l.action === '허용' ? 'badge-outline text-success' : 'badge-outline text-danger'}">${l.action}</span>
+                    </div>
+                `).join('') || '<div class="text-muted small py-3 text-center">최근 탐지 기록이 없습니다.</div>';
+            }
+
+            // 목록에서 관리하기 버튼 링크 동적 변경
+            const listBtn = document.getElementById('m-list-btn');
+            if (listBtn) {
+                // 정책 ID가 'w'로 시작하면 화이트리스트, 'b'로 시작하면 블랙리스트 페이지로
+                const targetUrl = data.policy_id.startsWith('w') 
+                                ? "{% url 'policy:whitelist' %}" 
+                                : "{% url 'policy:blacklist' %}";
+                
+                // 검색 파라미터(search_id)를 붙여서 이동
+                listBtn.href = `${targetUrl}?search_id=${data.policy_id}`;
+            }
+
+            // 최근 탐지 현황 영역 클릭 시 로그 페이지 이동 로직
+            const logContainer = document.getElementById('m-log-container');
+            if (logContainer) {
+                logContainer.onclick = function() {
+                    // Django의 url 태그를 사용하여 정확한 경로를 가져옵니다.
+                    // 뒤에 붙는 슬래시(/)를 잊지 마세요!
+                    const logBaseUrl = "{% url 'threat_logs:log_list' %}"; 
+                    
+                    // 이동할 때 policy_id를 쿼리 파라미터로 붙여서 이동
+                    location.href = `${logBaseUrl}?policy_id=${data.policy_id}`;
+                };
+            }
+
+            // 3. 모달 띄우기
+            const modalEl = document.getElementById('modal-policy-detail');
+            if (bs && modalEl) {
+                const modalInstance = bs.Modal.getOrCreateInstance(modalEl);
+                modalInstance.show();
+            } else {
+                // 부트스트랩 객체가 끝까지 안 잡힐 때의 우회책 (Data API 강제 실행)
+                console.warn("Bootstrap object not found, trying data-api trigger.");
+                const trigger = document.createElement('button');
+                trigger.setAttribute('data-bs-toggle', 'modal');
+                trigger.setAttribute('data-bs-target', '#modal-policy-detail');
+                trigger.style.display = 'none';
+                document.body.appendChild(trigger);
+                trigger.click();
+                trigger.remove();
+            }
+        })
+        .catch(error => {
+            console.error('상세 에러 내역:', error);
+            alert('데이터 로드 실패: ' + error.message);
+        });
+}
+</script>
+
+{% endblock %}

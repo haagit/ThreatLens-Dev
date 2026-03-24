@@ -1,0 +1,265 @@
+from django.db import models
+from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator, MaxValueValidator
+from decimal import Decimal
+from django.db import connection
+from .utils import get_next_seq_id
+
+
+# 0. 공통 필드를 관리하는 추상 베이스 모델 (DB 테이블 생성 안됨)
+class BasePolicyModel(models.Model):
+    # %(class)s를 사용하면 상속받는 클래스 이름에 따라 자동으로 related_name이 생성됩니다.
+    creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='%(class)s_created', db_column='creator_id')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='%(class)s_updated', db_column='updator_id')
+    updated_at = models.DateTimeField(auto_now=True)
+    description = models.TextField(null=True, blank=True)
+
+    class Meta:
+        abstract = True
+
+
+# 1. 타임존 정책
+class AccessTimePolicy(BasePolicyModel):
+    time_zone_id = models.CharField(max_length=8, primary_key=True, verbose_name="타임존 ID")
+    time_zone_name = models.CharField(max_length=100, verbose_name="타임존 이름")
+    utc = models.SmallIntegerField(default=9, verbose_name="UTC 오프셋")
+    start_time = models.TimeField(verbose_name="시작 시간")
+    end_time = models.TimeField(verbose_name="끝 시간")
+    days_of_week = models.SmallIntegerField(default=127, verbose_name="적용 요일 비트")
+
+    class Meta:
+        db_table = 'access_time_policies'
+    
+    def save(self, *args, **kwargs):
+        if not self.time_zone_id:
+            # 유틸 함수 활용 (접두어 tz, 자릿수 5)
+            self.time_zone_id = get_next_seq_id("seq_timezone_id", "tz", 5)
+        super().save(*args, **kwargs)
+
+
+
+
+#2. base모델 상속받는 경우 화이트정책
+class WhiteListPolicy(BasePolicyModel):
+    # 상태를 상수로 관리 (코드 가독성 및 유지보수성 향상)
+    class Status(models.IntegerChoices):
+        DELETED = -1, "삭제"
+        INACTIVE = 0, "미적용"
+        ACTIVE = 1, "적용"
+
+    policy_id = models.CharField(max_length=12, primary_key=True, verbose_name="정책 ID")
+    policy_name = models.CharField(max_length=50, unique=True, verbose_name="정책 이름")
+    domain = models.CharField(max_length=512, unique=True, verbose_name="허용 도메인")
+    is_apply = models.SmallIntegerField(choices=Status.choices, default=Status.ACTIVE, verbose_name="적용 여부")
+
+    class Meta:
+        db_table = 'white_list_policies'
+        
+    def save(self, *args, **kwargs):
+        if not self.policy_id:
+            self.policy_id = get_next_seq_id("seq_whitelist_id", "w", 10)
+        super().save(*args, **kwargs)
+
+# 3. 블랙리스트
+class BlackListPolicy(BasePolicyModel):
+    class Status(models.IntegerChoices):
+        DELETED = -1, "삭제"
+        INACTIVE = 0, "미적용"
+        ACTIVE = 1, "적용"
+
+    policy_id = models.CharField(max_length=12, primary_key=True)
+    policy_name = models.CharField(max_length=50, unique=True)
+    domain = models.CharField(max_length=512, unique=True, null=True, blank=True)
+    regex_pattern = models.CharField(max_length=512, null=True, blank=True)
+    is_apply = models.SmallIntegerField(choices=Status.choices, default=Status.ACTIVE)
+    is_temporary = models.BooleanField(default=True) # 0:영구, 1:임시
+    expired_at = models.DateTimeField(null=True, blank=True)
+    
+    time_zone = models.ForeignKey(AccessTimePolicy, on_delete=models.SET_NULL, null=True, db_column='time_zone_id')
+    danger_level = models.SmallIntegerField(default=1) # 1:경고, 2:차단
+    category = models.CharField(max_length=50)
+    created_source = models.SmallIntegerField() # 1:관리자, 2:AI
+
+    class Meta:
+        db_table = 'black_list_policies'
+    
+    def save(self, *args, **kwargs):
+        if not self.policy_id:
+            self.policy_id = get_next_seq_id("seq_blacklist_id", "b", 10)
+        super().save(*args, **kwargs)
+
+
+# 4. 패킷 탐지 로그 (데이터 대용량을 고려하여 GenericIPAddressField 추천)
+class PacketDetectionLog(models.Model):
+    log_id = models.BigAutoField(primary_key=True)
+    detected_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    src_ip = models.GenericIPAddressField(unpack_ipv4=True) # IPv4/v6 대응 및 유효성 검사
+    dst_ip = models.GenericIPAddressField(unpack_ipv4=True)
+    src_port = models.IntegerField()
+    dst_port = models.IntegerField()
+    protocol = models.PositiveSmallIntegerField()
+    ttl = models.PositiveSmallIntegerField()
+    matched_type = models.SmallIntegerField(db_index=True) # 1:화이트, 2:블랙, 3:AI
+    policy_id = models.CharField(max_length=12, null=True, blank=True)
+    action_taken = models.SmallIntegerField() # 1:안전, 2:경고, 3:차단
+    
+    ai_version = models.CharField(max_length=20, null=True, blank=True)
+    ai_score = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
+    threshold = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
+    
+    domain = models.CharField(max_length=512, db_index=True)
+    request_url = models.TextField()
+    src_mac = models.CharField(max_length=17)
+    dst_mac = models.CharField(max_length=17)
+    description = models.TextField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'packet_detection_logs'
+
+
+# 5. 관리자 접속 로그
+class AdminAccessLog(models.Model):
+    login_id = models.CharField(max_length=150)
+    admin_user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, db_column='admin_user')
+    login_at = models.DateTimeField(auto_now_add=True)
+    ip_address = models.GenericIPAddressField(unpack_ipv4=True)
+    is_success = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = 'admin_access_logs'
+
+
+
+
+
+
+
+
+
+# # 1. 타임존 정책 (access_time_policies)
+# class AccessTimePolicy(models.Model):
+#     time_zone_id = models.CharField(max_length=8, primary_key=True, verbose_name="타임존 ID")
+#     time_zone_name = models.CharField(max_length=100, verbose_name="타임존 이름")
+#     utc = models.SmallIntegerField(default=9, verbose_name="UTC 오프셋")
+#     start_time = models.TimeField(verbose_name="시작 시간")
+#     end_time = models.TimeField(verbose_name="끝 시간")
+#     days_of_week = models.SmallIntegerField(default=127, verbose_name="적용 요일 비트")
+    
+#     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tz_created', db_column='creator_id')
+#     created_at = models.DateTimeField(auto_now_add=True)
+#     updator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tz_updated', db_column='updator_id')
+#     updated_at = models.DateTimeField(auto_now=True)
+#     description = models.TextField(null=True, blank=True, verbose_name="메모")
+
+#     class Meta:
+#         db_table = 'access_time_policies'
+    
+#     def save(self, *args, **kwargs):
+#         if not self.time_zone_id:
+#             with connection.cursor() as cursor:
+#                 cursor.execute("SELECT NEXT VALUE FOR seq_timezone_id")
+#                 next_val = cursor.fetchone()[0]
+#                 self.time_zone_id = f"tz_{str(next_val).zfill(5)}"
+#         super().save(*args, **kwargs)
+
+
+# 2. 화이트리스트 (white_list_policies)
+# class WhiteListPolicy(models.Model):
+#     policy_id = models.CharField(max_length=12, primary_key=True, verbose_name="정책 ID")
+#     policy_name = models.CharField(max_length=50, unique=True, verbose_name="정책 이름")
+#     domain = models.CharField(max_length=512, unique=True, verbose_name="허용 도메인")
+#     is_apply = models.SmallIntegerField(default=1, verbose_name="적용 여부") # 0:미적용, 1:적용, -1:삭제
+    
+#     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='wl_created', db_column='creator_id')
+#     created_at = models.DateTimeField(auto_now_add=True)
+#     updator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='wl_updated', db_column='updator_id')
+#     updated_at = models.DateTimeField(auto_now=True)
+#     description = models.TextField(null=True, blank=True)
+
+#     class Meta:
+#         db_table = 'white_list_policies'
+        
+#     def save(self, *args, **kwargs):
+#         if not self.policy_id: # ID가 없을 때만 생성
+#             with connection.cursor() as cursor:
+#                 # MariaDB 시퀀스에서 다음 번호를 가져옴
+#                 cursor.execute("SELECT NEXT VALUE FOR seq_whitelist_id")
+#                 next_val = cursor.fetchone()[0]
+#                 # 'w' + '_' + 11자리 숫자(0으로 채움) 조합
+#                 self.policy_id = f"w_{str(next_val).zfill(10)}"
+#         super().save(*args, **kwargs)
+
+
+
+# # 3. 블랙리스트 (black_list_policies)
+# class BlackListPolicy(models.Model):
+#     policy_id = models.CharField(max_length=12, primary_key=True)
+#     policy_name = models.CharField(max_length=50, unique=True)
+#     domain = models.CharField(max_length=512, unique=True, null=True, blank=True)
+#     regex_pattern = models.CharField(max_length=512, null=True, blank=True)
+#     is_apply = models.SmallIntegerField(default=1)
+#     is_temporary = models.BooleanField(default=True) # 0:영구, 1:임시
+#     expired_at = models.DateTimeField(null=True, blank=True)
+    
+#     time_zone = models.ForeignKey(AccessTimePolicy, on_delete=models.SET_NULL, null=True, db_column='time_zone_id')
+#     danger_level = models.SmallIntegerField(default=1) # 1:경고, 2:차단
+#     category = models.CharField(max_length=50)
+#     created_source = models.SmallIntegerField() # 1:관리자, 2:AI
+    
+#     creator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='bl_created', db_column='creator_id')
+#     created_at = models.DateTimeField(auto_now_add=True)
+#     updator = models.ForeignKey(User, on_delete=models.CASCADE, related_name='bl_updated', db_column='updator_id')
+#     updated_at = models.DateTimeField(auto_now=True)
+#     description = models.TextField(null=True, blank=True)
+
+#     class Meta:
+#         db_table = 'black_list_policies'
+    
+#     def save(self, *args, **kwargs):
+#         if not self.policy_id:
+#             with connection.cursor() as cursor:
+#                 cursor.execute("SELECT NEXT VALUE FOR seq_blacklist_id")
+#                 next_val = cursor.fetchone()[0]
+#                 # 'b' + '_' + 10자리 숫자 조합
+#                 self.policy_id = f"b_{str(next_val).zfill(10)}"
+#         super().save(*args, **kwargs)
+        
+
+# # 4. 패킷 탐지 로그 (packet_detection_logs)
+# class PacketDetectionLog(models.Model):
+#     log_id = models.BigAutoField(primary_key=True)
+#     detected_at = models.DateTimeField(auto_now_add=True, db_index=True)
+#     src_ip = models.CharField(max_length=45)
+#     dst_ip = models.CharField(max_length=45)
+#     src_port = models.IntegerField()
+#     dst_port = models.IntegerField()
+#     protocol = models.PositiveSmallIntegerField()
+#     ttl = models.PositiveSmallIntegerField()
+#     matched_type = models.SmallIntegerField(db_index=True) # 1:화이트, 2:블랙, 3:AI
+#     policy_id = models.CharField(max_length=12, null=True, blank=True)
+#     action_taken = models.SmallIntegerField() # 1:안전, 2:경고, 3:차단
+    
+#     ai_version = models.CharField(max_length=20, null=True, blank=True)
+#     ai_score = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
+#     threshold = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True)
+    
+#     domain = models.CharField(max_length=512, db_index=True)
+#     request_url = models.TextField()
+#     src_mac = models.CharField(max_length=17)
+#     dst_mac = models.CharField(max_length=17)
+#     description = models.TextField(null=True, blank=True)
+
+#     class Meta:
+#         db_table = 'packet_detection_logs'
+
+# # 5. 관리자 접속 로그 (admin_access_logs)
+# class AdminAccessLog(models.Model):
+#     login_id = models.CharField(max_length=150)
+#     admin_user = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, db_column='admin_user')
+#     login_at = models.DateTimeField(auto_now_add=True)
+#     ip_address = models.CharField(max_length=45)
+#     is_success = models.BooleanField(default=True)
+
+#     class Meta:
+#         db_table = 'admin_access_logs'

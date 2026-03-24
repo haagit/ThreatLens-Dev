@@ -1,0 +1,111 @@
+/* 폰트 최적화 및 기본 싼세리프 설정 */
+:root {
+  --tblr-font-sans-serif:
+    "Inter", -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto,
+    Helvetica Neue, sans-serif;
+  --sidebar-width: 250px;
+  --sidebar-collapsed-width: 100px;
+}
+
+body {
+  font-feature-settings: "cv03", "cv04", "cv11";
+}
+
+/* 1. 사이드바 및 본문 기본 레이아웃 */
+.navbar-vertical {
+  width: var(--sidebar-width) !important;
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 1030;
+  transition: width 0.3s ease;
+  background-color: #fff;
+  border-right: 1px solid rgba(101, 109, 119, 0.16);
+}
+
+.page-wrapper {
+  margin-left: var(--sidebar-width);
+  transition: margin-left 0.3s ease;
+}
+
+.page-wrapper > header #sidebar-toggle {
+  margin-left: 1.5rem !important;
+  margin-right: 1rem !important;
+  padding: 0.25rem 0.5rem !important;
+  font-size: 1.5rem !important;
+  height: 38px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+/* 2. 헤더 왼쪽 정렬 보정 (토글 버튼 밀림 방지) */
+header.navbar .container-fluid,
+header.navbar .container-xl {
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 0 !important;
+}
+
+.header-center-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.25rem;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+/* --- 사이드바가 접혔을 때 (body.collapsed) --- */
+
+body.collapsed .navbar-vertical {
+  width: var(--sidebar-collapsed-width) !important;
+}
+
+body.collapsed .page-wrapper {
+  margin-left: var(--sidebar-collapsed-width) !important;
+}
+
+/* 아이콘 크기 확대 (접혔을 때만) */
+body.collapsed .nav-link-icon i {
+  font-size: 1.4rem !important;
+  transition: font-size 0.2s ease;
+}
+
+/* 로고 아이콘 크기 확대 및 중앙 정렬 */
+body.collapsed .navbar-brand i {
+  font-size: 1.6rem !important;
+}
+
+body.collapsed .navbar-brand-text {
+  display: none !important;
+}
+
+body.collapsed .navbar-brand {
+  justify-content: center;
+  margin-right: 0;
+}
+
+/* 메뉴 텍스트 숨기기 및 아이콘 중앙 정렬 */
+body.collapsed .nav-link-title {
+  display: none !important;
+}
+
+body.collapsed .nav-link {
+  justify-content: center;
+  padding: 0.75rem 0 !important;
+}
+
+body.collapsed .nav-link-icon {
+  margin-right: 0 !important;
+}
+
+/* 정책 관리 화살표 보이게 유지 */
+body.collapsed .policy-toggle-btn {
+  display: flex !important;
+  justify-content: center;
+  padding: 0.5rem 0 !important;
+}
